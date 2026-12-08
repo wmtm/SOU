@@ -1,0 +1,34 @@
+# Render Blueprint for S.O.U. — https://render.com/docs/blueprint-spec
+# One web service (Next.js) + one managed PostgreSQL database.
+services:
+  - type: web
+    name: sou
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: npm run db:migrate
+    startCommand: npm start
+    healthCheckPath: /connexion
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sou-db
+          property: connectionString
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # Comma-separated emails of the two people allowed to sign up. Asked at creation time.
+      - key: ALLOWED_EMAILS
+        sync: false
+
+databases:
+  - name: sou-db
+    databaseName: sou
+    user: sou
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+    ipAllowList: [] # only reachable from Render services

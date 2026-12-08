@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * S.O.U. design tokens.
+ * Lagoon teal (brand), coin gold (accent, used sparingly), warm paper background.
+ * Gains/losses use blue/orange (colour-blind safe) and ALWAYS come with a sign and an arrow.
+ */
+@theme {
+  --color-paper: #fbfaf6;
+  --color-card: #ffffff;
+  --color-ink: #17202b;
+  --color-muted: #5b6573;
+  --color-line: #e7e3da;
+  --color-lagoon-50: #ecf7f6;
+  --color-lagoon-100: #cfeceb;
+  --color-lagoon-500: #14857c;
+  --color-lagoon-600: #0f6f68;
+  --color-lagoon-700: #0b5752;
+  --color-lagoon-900: #073532;
+  --color-coin-100: #fbf1d3;
+  --color-coin-300: #efd27a;
+  --color-coin-500: #c99a1b;
+  --color-coin-700: #8a6609;
+  --color-gain: #1f5fbf;
+  --color-gain-bg: #e8f0fc;
+  --color-loss: #b4480b;
+  --color-loss-bg: #fcefe6;
+  --color-warn: #8a5a00;
+  --color-warn-bg: #fff6dc;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-serif, Georgia, "Times New Roman", serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-lagoon-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes coin-drop {
+  0% { transform: translateY(-40px) rotateY(0deg); opacity: 0; }
+  40% { opacity: 1; }
+  70% { transform: translateY(6px) rotateY(540deg); }
+  100% { transform: translateY(0) rotateY(720deg); opacity: 1; }
+}
+.coin-drop {
+  animation: coin-drop 1.1s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-drop { animation: none; }
+}
+
+.prose-sou p { margin: 0 0 0.75rem; line-height: 1.65; }
+.prose-sou h3 { font-weight: 650; margin: 1.1rem 0 0.4rem; }
+.prose-sou ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 0.75rem; }
+.prose-sou li { margin: 0.2rem 0; line-height: 1.55; }
