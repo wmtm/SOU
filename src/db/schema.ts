@@ -133,6 +133,8 @@ export const investAccount = pgTable("invest_account", {
   provider: text("provider"),
   currency: text("currency").notNull().default("MUR"),
   reference: text("reference"),
+  /** optional link to the intermediary in the directory */
+  providerId: text("provider_id"),
   notes: text("notes"),
   demo: boolean("demo").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -154,6 +156,8 @@ export const instrument = pgTable("instrument", {
   country: text("country"),
   maturityDate: date("maturity_date"),
   couponRate: numeric("coupon_rate", { precision: 8, scale: 4 }),
+  /** official page to follow: investor relations, fund factsheet… */
+  infoUrl: text("info_url"),
   notes: text("notes"),
   demo: boolean("demo").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -293,6 +297,85 @@ export const contact = pgTable("contact", {
   phone: text("phone"),
   email: text("email"),
 });
+
+// ---------------------------------------------------------------------------
+// Intermediaries (brokers, banks, fund managers) and their contacts.
+// Contact details only: never logins, passwords or PINs.
+// ---------------------------------------------------------------------------
+
+export const provider = pgTable(
+  "provider",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** courtier | banque | gestionnaire | courtier_international | autre */
+    kind: text("kind").notNull().default("autre"),
+    /** routes this provider serves: gov | funds | sem | global */
+    routes: jsonb("routes").$type<string[]>().notNull().default([]),
+    /** FSC / BoM licence reference, as read on the official register */
+    licenceRef: text("licence_ref"),
+    licenceCheckedOn: date("licence_checked_on"),
+    website: text("website"),
+    generalEmail: text("general_email"),
+    phone: text("phone"),
+    /** our client / account reference with them (never a password) */
+    clientRef: text("client_ref"),
+    notes: text("notes"),
+    demo: boolean("demo").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("provider_household_idx").on(t.householdId)],
+);
+
+export const providerContact = pgTable(
+  "provider_contact",
+  {
+    id: text("id").primaryKey(),
+    providerId: text("provider_id")
+      .notNull()
+      .references(() => provider.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    role: text("role"),
+    email: text("email"),
+    phone: text("phone"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    notes: text("notes"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("provider_contact_provider_idx").on(t.providerId)],
+);
+
+// ---------------------------------------------------------------------------
+// News & publications about what we hold (saved by hand in Phase 1)
+// ---------------------------------------------------------------------------
+
+export const newsItem = pgTable(
+  "news_item",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    instrumentId: text("instrument_id").references(() => instrument.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    url: text("url"),
+    source: text("source"),
+    publishedOn: date("published_on"),
+    /** perspectives | resultats | dividende | gouvernance | marche | autre */
+    category: text("category").notNull().default("autre"),
+    /** our own short take, in our words */
+    summary: text("summary"),
+    pinned: boolean("pinned").notNull().default(false),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    demo: boolean("demo").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("news_household_idx").on(t.householdId, t.publishedOn)],
+);
 
 // ---------------------------------------------------------------------------
 // Activity log — append-only (enforced by a database trigger, see drizzle/0001_*.sql)

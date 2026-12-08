@@ -15,6 +15,13 @@
       "when": 1796705446965,
       "tag": "0001_activity_log_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796733056580,
+      "tag": "0002_intermediaries_news",
+      "breakpoints": true
     }
   ]
 }

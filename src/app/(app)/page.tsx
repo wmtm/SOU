@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Decimal from "decimal.js";
-import { and, eq, inArray, asc } from "drizzle-orm";
+import { and, eq, inArray, asc, desc, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireHousehold } from "@/lib/session";
 import { loadPortfolio, daysSince } from "@/lib/data";
@@ -11,6 +11,7 @@ import { Card, PageHeader, Stat, Delta, ButtonLink, Notice, Badge, Term, Disclai
 import { MILESTONES, EVERYDAY, MIX_LABELS } from "@/content/onboarding";
 import { OPEN_STATUSES, STATUS_LABEL, STATUS_TONE } from "@/content/labels";
 import { Coin } from "@/components/logo";
+import { NEWS_CATEGORY } from "@/content/news";
 import type { TargetMix } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,12 @@ export default async function Dashboard() {
   const r = p.result;
   const today = new Date().toISOString().slice(0, 10);
 
+  const news = await db
+    .select()
+    .from(schema.newsItem)
+    .where(eq(schema.newsItem.householdId, h.id))
+    .orderBy(desc(schema.newsItem.pinned), desc(sql`coalesce(${schema.newsItem.publishedOn}, ${schema.newsItem.createdAt}::date)`))
+    .limit(3);
   const openReqs = await db
     .select()
     .from(schema.request)
@@ -221,6 +228,26 @@ export default async function Dashboard() {
           </ul>
         </Card>
       </div>
+
+      <Card className="mt-4" title="📰 À la une" action={<Link href="/actualites" className="text-sm font-semibold text-lagoon-700 underline">Toutes les actualités</Link>}>
+        {news.length === 0 ? (
+          <p className="text-sm text-muted">
+            Rien d&apos;enregistré. Gardez ici les communiqués et articles sur les sociétés et fonds que vous détenez —{" "}
+            <Link href="/actualites" className="underline">voir où les suivre</Link>.
+          </p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {news.map((n) => (
+              <li key={n.id} className="rounded-xl border border-line bg-white p-3">
+                <div className="text-xs text-muted">{n.pinned && "📌 "}{fmtDate(n.publishedOn ?? n.createdAt)} · {NEWS_CATEGORY[n.category]?.label}</div>
+                <div className="mt-0.5 text-sm font-medium leading-snug">
+                  {n.url ? <a href={n.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{n.title}</a> : n.title}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <div className="mt-6">
         <Disclaimer />

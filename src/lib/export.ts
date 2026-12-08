@@ -78,7 +78,24 @@ export async function buildSheets(householdId: string, filter?: { journal?: Reco
       .filter((l) => (!jf?.du || l.at >= new Date(jf.du)) && (!jf?.au || l.at <= new Date(jf.au + "T23:59:59")) && (!jf?.q || `${l.summary} ${l.actorName}`.toLowerCase().includes(jf.q.toLowerCase())))
       .map((l) => [l.at.toISOString(), l.actorName, l.type, l.summary, l.before ? JSON.stringify(l.before) : null, l.after ? JSON.stringify(l.after) : null, l.demo ? "oui" : "non"]),
   };
-  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, journal];
+  const provs = await db.select().from(schema.provider).where(eq(schema.provider.householdId, householdId)).orderBy(asc(schema.provider.name));
+  const pcs = provs.length ? await db.select().from(schema.providerContact).where(inArray(schema.providerContact.providerId, provs.map((x) => x.id))) : [];
+  const contacts: Sheet = {
+    name: "Intermédiaires",
+    columns: ["Intermédiaire", "Type", "Parcours", "N° licence", "Licence vérifiée le", "Site web", "E-mail général", "Téléphone", "Réf. client", "Contact", "Rôle", "E-mail", "Téléphone contact", "Principal"],
+    rows: provs.flatMap((pv) => {
+      const base = [pv.name, pv.kind, pv.routes.join(", "), pv.licenceRef, pv.licenceCheckedOn, pv.website, pv.generalEmail, pv.phone, pv.clientRef];
+      const cs = pcs.filter((c) => c.providerId === pv.id);
+      return cs.length ? cs.map((c) => [...base, c.name, c.role, c.email, c.phone, c.isPrimary ? "oui" : "non"]) : [[...base, null, null, null, null, null]];
+    }),
+  };
+  const newsRows = await db.select().from(schema.newsItem).where(eq(schema.newsItem.householdId, householdId)).orderBy(asc(schema.newsItem.publishedOn));
+  const news: Sheet = {
+    name: "Actualités",
+    columns: ["Date", "Placement", "Catégorie", "Titre", "Source", "Lien", "Ce qu'on en retient", "À la une", "Ajouté par"],
+    rows: newsRows.map((n) => [n.publishedOn, inst(n.instrumentId), n.category, n.title, n.source, n.url, n.summary, n.pinned ? "oui" : "non", who(n.createdBy)]),
+  };
+  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, contacts, news, journal];
 }
 
 export function toCsv(sheet: Sheet): string {

@@ -19,7 +19,10 @@ export type ActivityType =
   | "export"
   | "demo"
   | "apprendre"
-  | "jalon";
+  | "jalon"
+  | "intermediaire"
+  | "email"
+  | "actualite";
 
 export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   connexion: "Connexion",
@@ -39,6 +42,9 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   demo: "Démo",
   apprendre: "Apprendre",
   jalon: "Jalon",
+  intermediaire: "Intermédiaire",
+  email: "E-mail préparé",
+  actualite: "Actualité",
 };
 
 export type Actor = { id: string | null; name: string };

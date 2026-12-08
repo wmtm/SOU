@@ -20,6 +20,8 @@ It is an **educational tracker, not financial advice**. Its hard rules:
 | Mes démarches | `/demarches` | Kanban + list, filters, checklists, notes, contacts, references, due/follow-up dates |
 | Journal | `/journal` | Append-only (enforced by a Postgres trigger), searchable, exportable |
 | Portefeuille | `/portefeuille/*` | Manual transactions in any currency, each with its FX rate. Holdings, income, allocation vs target, fee calculator with batching comparison |
+| Intermédiaires | `/intermediaires`, `/intermediaires/[id]`, `/intermediaires/ecrire` | Directory of brokers/banks/fund managers. Sort by name, type or route; search; contacts editable inline; primary contact; link investment accounts; licence reference + date checked. Pre-written French e-mails (11 templates) that open in your own mail app via `mailto:`, ready to send. S.O.U. never sends e-mail itself; the journal records that a draft was prepared (subject + recipients only). Drafts containing what looks like a password/PIN/SMS code are blocked |
+| Actualités | `/actualites` | Per holding: official page, SEM / Bank of Mauritius homepages, a news search link, saved articles with your own summary, « à la une » pins (also on the dashboard), filters. Includes a no-panic-selling reminder. Automatic news feed planned for Phase 2 |
 | Cours | `/cours` | Manual prices and FX rates with stale warnings (automatic feeds come in Phase 2) |
 | Apprendre | `/apprendre`, `/apprendre/glossaire` | Lessons with quizzes, glossary, « ? » tooltips |
 | Impôts | `/impots` | Sourced tax notes |

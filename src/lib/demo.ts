@@ -23,6 +23,8 @@ function dateAgo(monthsAgo: number, day = 15) {
 export async function clearDemo(tx: Tx, householdId: string) {
   const reqs = await tx.select({ id: s.request.id }).from(s.request).where(and(eq(s.request.householdId, householdId), eq(s.request.demo, true)));
   if (reqs.length) await tx.delete(s.request).where(inArray(s.request.id, reqs.map((r) => r.id)));
+  await tx.delete(s.newsItem).where(and(eq(s.newsItem.householdId, householdId), eq(s.newsItem.demo, true)));
+  await tx.delete(s.provider).where(and(eq(s.provider.householdId, householdId), eq(s.provider.demo, true)));
   await tx.delete(s.txn).where(and(eq(s.txn.householdId, householdId), eq(s.txn.demo, true)));
   await tx.delete(s.instrument).where(and(eq(s.instrument.householdId, householdId), eq(s.instrument.demo, true)));
   await tx.delete(s.investAccount).where(and(eq(s.investAccount.householdId, householdId), eq(s.investAccount.demo, true)));
@@ -145,6 +147,34 @@ export async function seedDemo(tx: Tx, householdId: string, actor: { id: string;
   await tx.insert(s.requestNote).values([
     { id: id(), requestId: r3, body: "Ils demandent un justificatif de domicile de moins de 3 mois : facture CEB envoyée.", authorId: actor.id },
     { id: id(), requestId: r1, body: "Objectif atteint : 4 mois de dépenses sur le compte épargne. On continue à l'alimenter un peu.", authorId: actor.id },
+  ]);
+
+  // Intermediaries directory (fictional names, example.com addresses)
+  const prov = { broker: id(), bank: id(), manager: id(), intl: id() };
+  await tx.insert(s.provider).values([
+    { id: prov.broker, householdId, name: "Courtier Corail Ltée (démo)", kind: "courtier", routes: ["sem"], licenceRef: "DEMO-INV-001", licenceCheckedOn: dateAgo(2, 3), generalEmail: "contact@courtier-demo.example.com", phone: "+230 000 0001", clientRef: "CLI-DEMO-42", notes: "Fictif. Ouverture CDS faite en agence.", demo },
+    { id: prov.bank, householdId, name: "Banque du Lagon – Agence Port-Louis (démo)", kind: "banque", routes: ["gov", "global"], licenceRef: null, licenceCheckedOn: null, generalEmail: "service@banque-demo.example.com", phone: "+230 000 0002", notes: "Fictif. Virements SWIFT et titres d'État.", demo },
+    { id: prov.manager, householdId, name: "Gestion Filao (démo)", kind: "gestionnaire", routes: ["funds"], licenceRef: "DEMO-CIS-007", licenceCheckedOn: dateAgo(5, 10), website: "https://example.com", generalEmail: "fonds@gestion-demo.example.com", clientRef: "PLAN-DEMO-2000", demo },
+    { id: prov.intl, householdId, name: "Courtier International Démo", kind: "courtier_international", routes: ["global"], licenceRef: null, licenceCheckedOn: null, website: "https://example.com", notes: "Fictif. Agrément à vérifier dans son pays d'origine.", demo },
+  ]);
+  await tx.insert(s.providerContact).values([
+    { id: id(), providerId: prov.broker, name: "Priya Ramdin", role: "Chargée de clientèle", email: "priya.ramdin@courtier-demo.example.com", phone: "+230 000 0011", isPrimary: true, notes: "Personne fictive." },
+    { id: id(), providerId: prov.broker, name: "Back-office titres", role: "Règlements & CDS", email: "backoffice@courtier-demo.example.com", isPrimary: false },
+    { id: id(), providerId: prov.bank, name: "Jean-Marc Lebon", role: "Conseiller clientèle", email: "jm.lebon@banque-demo.example.com", phone: "+230 000 0022", isPrimary: true, notes: "Personne fictive." },
+    { id: id(), providerId: prov.manager, name: "Service souscriptions", role: "Plans d'épargne", email: "souscriptions@gestion-demo.example.com", isPrimary: true },
+    { id: id(), providerId: prov.intl, name: "Support clients", role: "Assistance (anglais)", email: "support@intl-demo.example.com", isPrimary: true },
+  ]);
+  await tx.update(s.investAccount).set({ providerId: prov.broker }).where(eq(s.investAccount.id, acc.sem));
+  await tx.update(s.investAccount).set({ providerId: prov.bank }).where(eq(s.investAccount.id, acc.gov));
+  await tx.update(s.investAccount).set({ providerId: prov.manager }).where(eq(s.investAccount.id, acc.funds));
+  await tx.update(s.investAccount).set({ providerId: prov.intl }).where(eq(s.investAccount.id, acc.global));
+
+  // Saved news (fictional, for the demo only)
+  await tx.insert(s.newsItem).values([
+    { id: id(), householdId, instrumentId: ins.lagon, title: "Banque du Lagon (démo) annonce un dividende final", source: "Communiqué officiel (fictif)", publishedOn: dateAgo(1, 28), category: "dividende", summary: "Fait : dividende annoncé, date de paiement dans un mois. Rien à faire de notre côté : il sera versé sur le compte.", pinned: true, createdBy: actor.id, demo },
+    { id: id(), householdId, instrumentId: ins.sucre, title: "Sucre & Soleil (démo) : résultats semestriels en baisse, plan de diversification présenté", source: "Rapport semestriel (fictif)", publishedOn: dateAgo(1, 5), category: "perspectives", summary: "Faits : bénéfice en baisse (mauvaise récolte). Prévisions : la direction mise sur l'énergie solaire. C'est une prévision, pas un résultat : on relira le rapport annuel avant d'en conclure quoi que ce soit.", pinned: true, createdBy: actor.id, demo },
+    { id: id(), householdId, instrumentId: ins.etf, title: "ETF Monde Dividendes Démo : rapport annuel et composition publiés", source: "Émetteur de l'ETF (fictif)", publishedOn: dateAgo(2, 12), category: "resultats", summary: "Frais courants inchangés. Environ 1 500 sociétés : aucune ne pèse plus de quelques pour cent.", createdBy: actor.id, demo },
+    { id: id(), householdId, instrumentId: null, title: "Banque de Maurice : décision sur le taux directeur (exemple)", source: "Communiqué (fictif)", publishedOn: dateAgo(1, 25), category: "marche", summary: "Les taux influencent le rendement des futurs titres d'État et le prix des obligations existantes.", createdBy: actor.id, demo },
   ]);
 
   await tx.insert(s.milestone).values([

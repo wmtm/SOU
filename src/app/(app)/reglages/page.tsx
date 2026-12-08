@@ -16,6 +16,8 @@ const EXPORTS = [
   ["change", "Taux de change"],
   ["demarches", "Démarches"],
   ["etapes", "Étapes des démarches"],
+  ["intermediaires", "Intermédiaires"],
+  ["actualites", "Actualités"],
   ["journal", "Journal"],
 ];
 

@@ -31,7 +31,7 @@ const b = await newUser("Ravi");
 await b.fill('input[name=code]', code);
 await b.click('button:has-text("Rejoindre")');
 await b.waitForURL(BASE + "/");
-const pages = (process.env.PAGES ?? "/,/parcours,/parcours/titres-etat,/parcours/verifier,/demarches,/demarches?vue=liste,/portefeuille,/portefeuille/transactions,/portefeuille/repartition,/portefeuille/frais,/portefeuille/revenus,/cours,/apprendre,/apprendre/frais,/apprendre/glossaire,/impots,/journal,/reglages,/bienvenue,/a-propos,/menu").split(",");
+const pages = (process.env.PAGES ?? "/,/parcours,/parcours/titres-etat,/parcours/verifier,/demarches,/demarches?vue=liste,/portefeuille,/portefeuille/transactions,/portefeuille/repartition,/portefeuille/frais,/portefeuille/revenus,/cours,/apprendre,/apprendre/frais,/apprendre/glossaire,/impots,/journal,/reglages,/bienvenue,/a-propos,/menu,/intermediaires,/intermediaires?tri=parcours,/intermediaires/ecrire,/actualites").split(",");
 let i = 2;
 for (const path of pages) {
   const resp = await a.goto(BASE + path);
