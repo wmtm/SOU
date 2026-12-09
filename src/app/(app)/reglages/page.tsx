@@ -18,6 +18,8 @@ const EXPORTS = [
   ["etapes", "Étapes des démarches"],
   ["intermediaires", "Intermédiaires"],
   ["actualites", "Actualités"],
+  ["charte", "Charte"],
+  ["decisions", "Décisions à deux"],
   ["journal", "Journal"],
 ];
 

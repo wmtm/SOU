@@ -8,6 +8,12 @@ import { parseAmount, fmtPct } from "@/lib/money/format";
 
 type Opt = { id: string; name: string; currency: string; route: string };
 type Values = Record<string, string | boolean | null | undefined>;
+export type CharterGate = {
+  version: number;
+  needs: string[];
+  maxDropPct: number;
+  decisions: { id: string; kind: string; summary: string; instrumentId: string | null; ready: boolean; wait: string }[];
+};
 
 export function TxnForm({
   instruments,
@@ -15,12 +21,16 @@ export function TxnForm({
   fx,
   feeAlertPct,
   initial,
+  charter,
+  presetDecision,
 }: {
   instruments: Opt[];
   accounts: Opt[];
   fx: Record<string, string>;
   feeAlertPct: number;
   initial?: Values;
+  charter?: CharterGate | null;
+  presetDecision?: string;
 }) {
   const [state, action, pending] = useActionState(saveTxn, undefined);
   const v = (k: string) => (state?.fields?.[k] ?? (initial?.[k] as string | undefined) ?? "") as string;
@@ -31,6 +41,10 @@ export function TxnForm({
   const [price, setPrice] = useState(v("price"));
   const [fees, setFees] = useState(v("fees"));
   const today = new Date().toISOString().slice(0, 10);
+  const [decisionId, setDecisionId] = useState(v("decisionId") || presetDecision || "");
+  const [outside, setOutside] = useState(state?.fields?.horsCharte === "on");
+  const gated = !initial?.id && charter != null && charter.needs.includes(type);
+  const usable = charter?.decisions.filter((d) => d.kind === type) ?? [];
 
   const isTrade = ["achat", "vente", "echeance"].includes(type);
   const hasInstrument = !["depot", "retrait", "change"].includes(type);
@@ -170,6 +184,45 @@ export function TxnForm({
             ? `C'est au-dessus de votre seuil de ${feeAlertPct} %. Regrouper vos achats (trimestre, semestre) réduirait ce poids — voir le calculateur de frais.`
             : "C'est sous votre seuil d'alerte. 👍"}
         </Notice>
+      )}
+      {gated && charter && (
+        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm">
+          <p className="font-semibold">📜 Votre charte (version {charter.version}) demande vos deux accords pour cette opération.</p>
+          <p>
+            Vous avez écrit accepter une baisse jusqu'à <strong>{charter.maxDropPct} %</strong> sans vendre.{" "}
+            <Link href="/charte" className="underline">Relire la charte</Link>
+          </p>
+          {usable.length > 0 ? (
+            <Field label="Décision approuvée correspondante">
+              <select name="decisionId" value={decisionId} onChange={(e) => setDecisionId(e.target.value)} className={inputCls}>
+                <option value="">— Choisir —</option>
+                {usable.map((d) => (
+                  <option key={d.id} value={d.id} disabled={!d.ready}>
+                    {d.summary} {d.ready ? "" : `(pause : ${d.wait})`}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <p>
+              Aucune décision approuvée pour l'instant.{" "}
+              <Link href={`/charte/decisions/nouvelle?type=${type}`} className="font-semibold underline">Proposer la décision à l'autre</Link> : une pause de 24 h s'applique.
+            </p>
+          )}
+          {!decisionId && (
+            <div className="space-y-2">
+              <label className="flex items-start gap-2">
+                <input type="checkbox" name="horsCharte" checked={outside} onChange={(e) => setOutside(e.target.checked)} className="mt-1 h-4 w-4 accent-lagoon-600" />
+                <span>Enregistrer hors charte (par exemple : l'opération est déjà faite chez le courtier). Ce sera signalé dans le journal.</span>
+              </label>
+              {outside && (
+                <Field label="Pourquoi sans accord préalable ?">
+                  <input name="horsCharteReason" defaultValue={v("horsCharteReason")} className={inputCls} />
+                </Field>
+              )}
+            </div>
+          )}
+        </div>
       )}
       {state?.error && <Notice tone="serious">{state.error}</Notice>}
       <div className="flex gap-2">

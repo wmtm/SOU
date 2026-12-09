@@ -4,6 +4,7 @@
  * Every demo row has demo=true and is wiped by "Réinitialiser la démo" / "Commencer pour de vrai".
  */
 import { and, eq, inArray } from "drizzle-orm";
+import { earliestAt } from "@/lib/charter";
 import { nanoid } from "nanoid";
 import type { Tx } from "@/db";
 import * as s from "@/db/schema";
@@ -24,6 +25,8 @@ export async function clearDemo(tx: Tx, householdId: string) {
   const reqs = await tx.select({ id: s.request.id }).from(s.request).where(and(eq(s.request.householdId, householdId), eq(s.request.demo, true)));
   if (reqs.length) await tx.delete(s.request).where(inArray(s.request.id, reqs.map((r) => r.id)));
   await tx.delete(s.newsItem).where(and(eq(s.newsItem.householdId, householdId), eq(s.newsItem.demo, true)));
+  await tx.delete(s.decision).where(and(eq(s.decision.householdId, householdId), eq(s.decision.demo, true)));
+  await tx.delete(s.charter).where(and(eq(s.charter.householdId, householdId), eq(s.charter.demo, true)));
   await tx.delete(s.provider).where(and(eq(s.provider.householdId, householdId), eq(s.provider.demo, true)));
   await tx.delete(s.txn).where(and(eq(s.txn.householdId, householdId), eq(s.txn.demo, true)));
   await tx.delete(s.instrument).where(and(eq(s.instrument.householdId, householdId), eq(s.instrument.demo, true)));
@@ -176,6 +179,29 @@ export async function seedDemo(tx: Tx, householdId: string, actor: { id: string;
     { id: id(), householdId, instrumentId: ins.etf, title: "ETF Monde Dividendes Démo : rapport annuel et composition publiés", source: "Émetteur de l'ETF (fictif)", publishedOn: dateAgo(2, 12), category: "resultats", summary: "Frais courants inchangés. Environ 1 500 sociétés : aucune ne pèse plus de quelques pour cent.", createdBy: actor.id, demo },
     { id: id(), householdId, instrumentId: null, title: "Banque de Maurice : décision sur le taux directeur (exemple)", source: "Communiqué (fictif)", publishedOn: dateAgo(1, 25), category: "marche", summary: "Les taux influencent le rendement des futurs titres d'État et le prix des obligations existantes.", createdBy: actor.id, demo },
   ]);
+
+  // Household charter (signed by the current user only) and one pending decision written "on impulse".
+  const [existing] = await tx.select({ id: s.charter.id }).from(s.charter).where(eq(s.charter.householdId, householdId)).limit(1);
+  if (!existing) {
+    const cid = id();
+    await tx.insert(s.charter).values({
+      id: cid, householdId, version: 1,
+      why: "Nous construire, sou après sou, un petit revenu régulier pour dans 15 ans, sans jamais toucher à notre épargne de sécurité. (Exemple de démo : écrivez la vôtre.)",
+      horizonYears: 15, maxDropPct: 25,
+      emergencyRule: "On puise d'abord dans le fonds d'urgence (3 mois de dépenses), jamais dans le portefeuille.",
+      rules: ["Pas plus de 20 % du portefeuille sur une seule entreprise.", "On ne vend pas dans la semaine qui suit une mauvaise nouvelle."],
+      needsBoth: ["vente", "retrait", "repartition"], coolingHours: 24,
+      createdBy: actor.id, createdByName: actor.name, demo,
+    });
+    await tx.insert(s.charterSignature).values({ charterId: cid, userId: actor.id, userName: actor.name });
+    const asked = new Date(Date.now() - 3 * 3600_000);
+    await tx.insert(s.decision).values({
+      id: id(), householdId, kind: "vente", summary: "vendre tout de Sucre & Soleil Ltée (démo)",
+      reason: "Les résultats sont en baisse et l'action a perdu 7 %. J'ai peur que ça continue, je préfère tout vendre avant que ce soit pire. (Exemple de démo.)",
+      payload: { instrumentId: ins.sucre, instrumentName: "Sucre & Soleil Ltée (démo)", share: "tout", quantity: null },
+      charterVersion: 1, requestedBy: actor.id, requestedByName: actor.name, requestedAt: asked, earliestAt: earliestAt(asked, 24), demo,
+    });
+  }
 
   await tx.insert(s.milestone).values([
     { id: id(), householdId, key: "premier_pas", demo },

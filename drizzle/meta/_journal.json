@@ -29,6 +29,13 @@
       "when": 1796784053642,
       "tag": "0003_hosting_cost",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796797318101,
+      "tag": "0004_charter",
+      "breakpoints": true
     }
   ]
 }

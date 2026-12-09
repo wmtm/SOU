@@ -22,7 +22,9 @@ export type ActivityType =
   | "jalon"
   | "intermediaire"
   | "email"
-  | "actualite";
+  | "actualite"
+  | "charte"
+  | "decision";
 
 export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   connexion: "Connexion",
@@ -45,6 +47,8 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   intermediaire: "Intermédiaire",
   email: "E-mail préparé",
   actualite: "Actualité",
+  charte: "Charte du foyer",
+  decision: "Décision à deux",
 };
 
 export type Actor = { id: string | null; name: string };

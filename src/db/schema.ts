@@ -380,6 +380,84 @@ export const newsItem = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Household charter ("Charte du foyer") and decisions that need both of us.
+// A charter version is immutable; changing it creates a new version that every
+// member signs again. Decisions add a cooling-off pause before acting.
+// ---------------------------------------------------------------------------
+
+export const charter = pgTable(
+  "charter",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    why: text("why").notNull(),
+    horizonYears: integer("horizon_years").notNull(),
+    /** a drop (in %) we accept without selling */
+    maxDropPct: integer("max_drop_pct").notNull(),
+    emergencyRule: text("emergency_rule"),
+    /** our own rules, one per line */
+    rules: jsonb("rules").$type<string[]>().notNull().default([]),
+    /** decision kinds that need both members: vente | retrait | repartition */
+    needsBoth: jsonb("needs_both").$type<string[]>().notNull().default([]),
+    coolingHours: integer("cooling_hours").notNull().default(24),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdByName: text("created_by_name").notNull(),
+    demo: boolean("demo").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("charter_household_version_idx").on(t.householdId, t.version)],
+);
+
+export const charterSignature = pgTable(
+  "charter_signature",
+  {
+    charterId: text("charter_id")
+      .notNull()
+      .references(() => charter.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull(),
+    userName: text("user_name").notNull(),
+    signedAt: timestamp("signed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("charter_signature_idx").on(t.charterId, t.userId)],
+);
+
+export const decision = pgTable(
+  "decision",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    /** vente | retrait | repartition */
+    kind: text("kind").notNull(),
+    summary: text("summary").notNull(),
+    /** "pourquoi maintenant ?" in the requester's words */
+    reason: text("reason").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    charterVersion: integer("charter_version"),
+    requestedBy: text("requested_by"),
+    requestedByName: text("requested_by_name").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    /** requestedAt + cooling-off pause */
+    earliestAt: timestamp("earliest_at", { withTimezone: true }).notNull(),
+    /** en_attente | approuvee | refusee | annulee | realisee | hors_charte */
+    status: text("status").notNull().default("en_attente"),
+    decidedBy: text("decided_by"),
+    decidedByName: text("decided_by_name"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    decisionNote: text("decision_note"),
+    /** the transaction recorded for it, if any */
+    txnId: text("txn_id"),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    demo: boolean("demo").notNull().default(false),
+  },
+  (t) => [index("decision_household_idx").on(t.householdId, t.status)],
+);
+
+// ---------------------------------------------------------------------------
 // Activity log — append-only (enforced by a database trigger, see drizzle/0001_*.sql)
 // ---------------------------------------------------------------------------
 

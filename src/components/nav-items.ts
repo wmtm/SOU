@@ -3,6 +3,7 @@ export const NAV = [
   { href: "/parcours", label: "Parcours", icon: "🧭" },
   { href: "/demarches", label: "Mes démarches", icon: "📋" },
   { href: "/portefeuille", label: "Portefeuille", icon: "💼" },
+  { href: "/charte", label: "Charte du foyer", icon: "✍️" },
   { href: "/actualites", label: "Actualités", icon: "📰" },
   { href: "/intermediaires", label: "Intermédiaires", icon: "🤝" },
   { href: "/cours", label: "Cours & change", icon: "📈" },

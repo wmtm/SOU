@@ -95,7 +95,26 @@ export async function buildSheets(householdId: string, filter?: { journal?: Reco
     columns: ["Date", "Placement", "Catégorie", "Titre", "Source", "Lien", "Ce qu'on en retient", "À la une", "Ajouté par"],
     rows: newsRows.map((n) => [n.publishedOn, inst(n.instrumentId), n.category, n.title, n.source, n.url, n.summary, n.pinned ? "oui" : "non", who(n.createdBy)]),
   };
-  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, contacts, news, journal];
+  const charters = await db.select().from(schema.charter).where(eq(schema.charter.householdId, householdId)).orderBy(asc(schema.charter.version));
+  const sigs = charters.length ? await db.select().from(schema.charterSignature).where(inArray(schema.charterSignature.charterId, charters.map((c) => c.id))) : [];
+  const charterSheet: Sheet = {
+    name: "Charte",
+    columns: ["Version", "Écrite le", "Par", "Pourquoi", "Horizon (ans)", "Baisse acceptée (%)", "Urgence", "Règles", "Accord des deux pour", "Pause (h)", "Signatures"],
+    rows: charters.map((c) => [
+      c.version, c.createdAt.toISOString().slice(0, 10), c.createdByName, c.why, c.horizonYears, c.maxDropPct, c.emergencyRule, (c.rules ?? []).join(" | "), (c.needsBoth ?? []).join(", "), c.coolingHours,
+      sigs.filter((x) => x.charterId === c.id).map((x) => `${x.userName} ${x.signedAt.toISOString().slice(0, 10)}`).join(", "),
+    ]),
+  };
+  const decs = await db.select().from(schema.decision).where(eq(schema.decision.householdId, householdId)).orderBy(asc(schema.decision.requestedAt));
+  const decisions: Sheet = {
+    name: "Décisions",
+    columns: ["Proposée le", "Par", "Type", "Résumé", "Raison", "Statut", "Réponse de", "Le", "Note", "Pause jusqu'au", "Version de la charte"],
+    rows: decs.map((d) => [
+      d.requestedAt.toISOString().slice(0, 16).replace("T", " "), d.requestedByName, d.kind, d.summary, d.reason, d.status, d.decidedByName,
+      d.decidedAt ? d.decidedAt.toISOString().slice(0, 16).replace("T", " ") : null, d.decisionNote, d.earliestAt.toISOString().slice(0, 16).replace("T", " "), d.charterVersion,
+    ]),
+  };
+  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, contacts, news, charterSheet, decisions, journal];
 }
 
 export function toCsv(sheet: Sheet): string {

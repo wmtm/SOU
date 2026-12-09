@@ -10,6 +10,8 @@ import { parseAmount } from "@/lib/money/format";
 import { computePortfolio, PortfolioError, type TxnInput } from "@/lib/money/portfolio";
 import { TXN_LABEL, KINDS, CURRENCIES } from "@/content/labels";
 import { loadLatestPrices, loadLatestFx } from "@/lib/data";
+import { loadCharter } from "@/lib/charter-data";
+import { decisionCovers, needsDecision, earliestAt } from "@/lib/charter";
 
 export type TxnState = { error?: string; fields?: Record<string, string> } | undefined;
 
@@ -106,6 +108,32 @@ export async function saveTxn(_: TxnState, fd: FormData): Promise<TxnState> {
     throw e;
   }
 
+  // Household charter: a new sale or withdrawal needs an approved decision (after the pause),
+  // or is explicitly recorded "hors charte" with a reason. Both cases are logged.
+  let coverDecisionId: string | null = null;
+  let outsideReason: string | null = null;
+  let charterVersion: number | null = null;
+  if (!editId && (type === "vente" || type === "retrait")) {
+    const { inForce } = await loadCharter(hid, ctx.members);
+    if (inForce && needsDecision(inForce.needsBoth, type)) {
+      charterVersion = inForce.version;
+      const decisionId = str(fd, "decisionId");
+      if (decisionId) {
+        const [d] = await db.select().from(schema.decision).where(and(eq(schema.decision.id, decisionId), eq(schema.decision.householdId, hid)));
+        if (!d) return fail("Décision introuvable.");
+        const why = decisionCovers(d, { type, instrumentId });
+        if (why) return fail(why);
+        coverDecisionId = d.id;
+      } else if (fd.get("horsCharte") === "on") {
+        outsideReason = str(fd, "horsCharteReason");
+        if (outsideReason.length < 10)
+          return fail("Expliquez en une phrase pourquoi cette opération est enregistrée sans accord préalable (ex. vente déjà faite chez le courtier).");
+      } else {
+        return fail("Votre charte demande l'accord des deux avant une vente ou un retrait. Choisissez la décision approuvée, ou cochez « enregistrer hors charte » avec la raison.");
+      }
+    }
+  }
+
   if (editId) {
     const [before] = await db.select().from(schema.txn).where(and(eq(schema.txn.id, editId), eq(schema.txn.householdId, hid)));
     if (!before) return fail("Transaction introuvable.");
@@ -119,6 +147,19 @@ export async function saveTxn(_: TxnState, fd: FormData): Promise<TxnState> {
     await db.transaction(async (tx) => {
       await tx.insert(schema.txn).values({ id, householdId: hid, createdBy: ctx.user.id, demo: ctx.isDemo, ...values });
       await logActivity(tx, { householdId: hid, actor: ctx.actor, type: "transaction", entity: "txn", entityId: id, summary: `${ctx.actor.name} a ajouté : ${TXN_LABEL[type]} du ${date}`, after: values });
+      if (coverDecisionId) {
+        await tx.update(schema.decision).set({ status: "realisee", txnId: id, doneAt: new Date() }).where(eq(schema.decision.id, coverDecisionId));
+        await logActivity(tx, { householdId: hid, actor: ctx.actor, type: "decision", entity: "decision", entityId: coverDecisionId, summary: `${ctx.actor.name} a enregistré l'opération approuvée (${TXN_LABEL[type]} du ${date})`, after: { statut: "realisee", txnId: id } });
+      } else if (outsideReason) {
+        const did = nanoid(16);
+        const now = new Date();
+        await tx.insert(schema.decision).values({
+          id: did, householdId: hid, kind: type, summary: `${TXN_LABEL[type]} du ${date} enregistré sans accord préalable`, reason: outsideReason,
+          payload: { instrumentId, txnId: id }, charterVersion, requestedBy: ctx.user.id, requestedByName: ctx.actor.name,
+          requestedAt: now, earliestAt: earliestAt(now, 0), status: "hors_charte", txnId: id, doneAt: now, demo: ctx.isDemo,
+        });
+        await logActivity(tx, { householdId: hid, actor: ctx.actor, type: "decision", entity: "decision", entityId: did, summary: `⚠️ ${ctx.actor.name} a enregistré ${TXN_LABEL[type].toLowerCase()} hors charte : ${outsideReason}`, after: { raison: outsideReason, txnId: id } });
+      }
     });
   }
   revalidatePath("/", "layout");

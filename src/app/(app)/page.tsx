@@ -13,6 +13,8 @@ import { OPEN_STATUSES, STATUS_LABEL, STATUS_TONE } from "@/content/labels";
 import { Coin } from "@/components/logo";
 import { NEWS_CATEGORY } from "@/content/news";
 import type { TargetMix } from "@/db/schema";
+import { loadCharter, loadDecisions } from "@/lib/charter-data";
+import { DECISION_STATUS_LABEL, canDecide } from "@/lib/charter";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,9 @@ export default async function Dashboard() {
     .where(eq(schema.newsItem.householdId, h.id))
     .orderBy(desc(schema.newsItem.pinned), desc(sql`coalesce(${schema.newsItem.publishedOn}, ${schema.newsItem.createdAt}::date)`))
     .limit(3);
+  const [charter, openDecisions] = await Promise.all([loadCharter(h.id, ctx.members), loadDecisions(h.id, { open: true })]);
+  const toAnswer = openDecisions.filter((d) => canDecide(d, ctx.user.id, ctx.members.length));
+  const iMustSign = charter.pendingVersion && charter.missing.some((m) => m.id === ctx.user.id);
   const openReqs = await db
     .select()
     .from(schema.request)
@@ -92,6 +97,33 @@ export default async function Dashboard() {
         </div>
       )}
 
+      {/* Household charter */}
+      {!charter.latest ? (
+        <div className="mb-4">
+          <Notice tone="info" title="✍️ Écrivez votre charte du foyer">
+            Vingt minutes à deux, un jour calme : pourquoi vous investissez, votre horizon, la baisse que vous acceptez sans vendre.{" "}
+            <Link href="/charte" className="font-semibold underline">Écrire la charte</Link>
+          </Notice>
+        </div>
+      ) : (toAnswer.length > 0 || iMustSign || openDecisions.length > 0) && (
+        <div className="mb-4">
+          <Notice tone={toAnswer.length || iMustSign ? "warn" : "info"} title="✍️ Décisions à deux">
+            <ul className="space-y-1">
+              {iMustSign && (
+                <li>
+                  <Link href="/charte" className="font-semibold underline">Signer la version {charter.pendingVersion!.version} de la charte</Link>
+                </li>
+              )}
+              {openDecisions.map((d) => (
+                <li key={d.id}>
+                  <Link href={`/charte/decisions/${d.id}`} className="underline">{d.summary}</Link> — {toAnswer.includes(d) ? "à vous de répondre" : DECISION_STATUS_LABEL[d.status].toLowerCase()}
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        </div>
+      )}
+
       {/* Where are we */}
       <Card className="mb-4">
         {r && (r.contributionsMur.gt(0) || held.length) ? (
@@ -118,7 +150,8 @@ export default async function Dashboard() {
         )}
         {r && r.totalGainMur.lt(0) && (
           <p className="mt-4 rounded-xl bg-lagoon-50 p-3 text-sm text-lagoon-900">
-            Le marché fait la tête en ce moment. On respire : on est là pour le long terme.{" "}
+            Le marché fait la tête en ce moment. On respire : on est là pour le long terme.
+            {charter.inForce && ` Notre charte : nous acceptons jusqu'à ${charter.inForce.maxDropPct} % de baisse sans vendre, sur ${charter.inForce.horizonYears} ans.`}{" "}
             <Link href="/apprendre/psychologie" className="underline">
               Pourquoi ne pas paniquer
             </Link>

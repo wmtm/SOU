@@ -8,6 +8,9 @@ import { requireHousehold } from "@/lib/session";
 import { logActivity, diff } from "@/lib/activity";
 import { RISK_QUESTIONS, profileForScore } from "@/content/onboarding";
 import { parseAmount } from "@/lib/money/format";
+import { loadCharter, createDecision } from "@/lib/charter-data";
+import { mixText, needsDecision } from "@/lib/charter";
+import type { TargetMix } from "@/db/schema";
 
 export type OnboardingState = { error?: string } | undefined;
 
@@ -39,10 +42,17 @@ export async function saveOnboarding(_: OnboardingState, fd: FormData): Promise<
   if (total !== 100) return { error: `La répartition cible doit faire 100 % (actuellement ${total} %).` };
 
   const before = ctx.household;
+  // Changing the target mix may need both of us (household charter): keep the old mix and open a decision.
+  const oldMix = before.targetMix as TargetMix | null;
+  let pendingMix: TargetMix | null = null;
+  if (oldMix && JSON.stringify(oldMix) !== JSON.stringify(mix.data)) {
+    const { inForce } = await loadCharter(before.id, ctx.members);
+    if (inForce && needsDecision(inForce.needsBoth, "repartition")) pendingMix = mix.data;
+  }
   const after = {
     riskScore: score,
     riskProfile: profile.key,
-    targetMix: mix.data,
+    targetMix: pendingMix ? oldMix : mix.data,
     monthlyContribution: monthly,
     goalMonthlyIncome: goal,
     goalYears: years > 0 ? Math.min(years, 60) : null,
@@ -62,6 +72,16 @@ export async function saveOnboarding(_: OnboardingState, fd: FormData): Promise<
     before: d.before,
     after: d.after,
   });
+  if (pendingMix) {
+    const did = await createDecision(ctx, {
+      kind: "repartition",
+      summary: `changer la répartition cible pour : ${mixText(pendingMix)}`,
+      reason: "Proposé en mettant à jour le questionnaire Bienvenue (profil : " + profile.label + ").",
+      payload: { from: oldMix, to: pendingMix },
+    });
+    revalidatePath("/", "layout");
+    redirect(`/charte/decisions/${did}`);
+  }
   revalidatePath("/", "layout");
   redirect("/bienvenue?fait=1");
 }

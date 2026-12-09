@@ -22,6 +22,7 @@ It is an **educational tracker, not financial advice**. Its hard rules:
 | Portefeuille | `/portefeuille/*` | Manual transactions in any currency, each with its FX rate. Holdings, income, allocation vs target, fee calculator with batching comparison |
 | Intermédiaires | `/intermediaires`, `/intermediaires/[id]`, `/intermediaires/ecrire` | Directory of brokers/banks/fund managers. Sort by name, type or route; search; contacts editable inline; primary contact; link investment accounts; licence reference + date checked. Pre-written French e-mails (11 templates) that open in your own mail app via `mailto:`, ready to send. S.O.U. never sends e-mail itself; the journal records that a draft was prepared (subject + recipients only). Drafts containing what looks like a password/PIN/SMS code are blocked |
 | Actualités | `/actualites` | Per holding: official page, SEM / Bank of Mauritius homepages, a news search link, saved articles with your own summary, « à la une » pins (also on the dashboard), filters. Includes a no-panic-selling reminder. Automatic news feed planned for Phase 2 |
+| Charte du foyer | `/charte`, `/charte/decisions/nouvelle`, `/charte/decisions/[id]` | Written together: why we invest, horizon, the drop we accept without selling, emergency rule, own rules, which decisions need both of us, and a pause (24 h by default). Versioned; a version is in force once both members have signed it. A sale, a withdrawal or a change of target mix (when the charter covers it) must first be proposed with a reason and four honest questions; the other member approves or refuses; it can only be carried out after the pause. A sale can still be recorded « hors charte » (e.g. already done at the broker) with a reason, and it is flagged in the journal. Everything is logged |
 | Cours | `/cours` | Manual prices and FX rates with stale warnings (automatic feeds come in Phase 2) |
 | Apprendre | `/apprendre`, `/apprendre/glossaire` | Lessons with quizzes, glossary, « ? » tooltips |
 | Impôts | `/impots` | Sourced tax notes |
@@ -62,6 +63,8 @@ The end-to-end smoke test needs a running server and Playwright:
 
 ```bash
 BASE=http://localhost:3000 OUT=./shots node tests/e2e/smoke.mjs
+# Charter + two-person decisions flow (needs DATABASE_URL to simulate the pause ending)
+BASE=http://localhost:3000 OUT=./shots DATABASE_URL=postgresql://sou:sou@localhost:5432/sou node tests/e2e/charter.mjs
 ```
 
 After changing `src/db/schema.ts`, run `npm run db:generate` and commit the new file in `drizzle/`.
