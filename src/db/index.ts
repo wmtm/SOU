@@ -10,6 +10,11 @@ function makePool() {
   return new Pool({
     connectionString: url,
     max: 5,
+    // Close idle connections quickly so a serverless database (Neon free plan)
+    // can scale to zero between visits instead of burning compute hours.
+    idleTimeoutMillis: 10_000,
+    // A sleeping Neon database takes a moment to wake up.
+    connectionTimeoutMillis: 15_000,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
   });
 }

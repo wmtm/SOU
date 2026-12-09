@@ -58,7 +58,7 @@ export default async function Page() {
         </Card>
 
         <Card title="Montants et alertes" className="lg:col-span-2">
-          <SettingsForm d={{ name: h.name, monthly: String(Number(h.monthlyContribution)), fee: String(Number(h.feeAlertPct)), drift: h.driftAlertPts, stale: h.stalePriceDays }} />
+          <SettingsForm d={{ name: h.name, monthly: String(Number(h.monthlyContribution)), fee: String(Number(h.feeAlertPct)), drift: h.driftAlertPts, stale: h.stalePriceDays, hosting: h.hostingCostUsd == null ? "" : String(Number(h.hostingCostUsd)) }} />
           <p className="mt-3 text-sm">
             Profil de risque, objectif et répartition cible : <Link href="/bienvenue" className="underline">refaire le questionnaire Bienvenue</Link>.
           </p>

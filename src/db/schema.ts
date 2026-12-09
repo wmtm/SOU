@@ -42,6 +42,8 @@ export const household = pgTable("household", {
   feeAlertPct: numeric("fee_alert_pct", { precision: 6, scale: 3 }).notNull().default("2"),
   driftAlertPts: integer("drift_alert_pts").notNull().default(10),
   stalePriceDays: integer("stale_price_days").notNull().default(7),
+  /** What hosting S.O.U. itself costs per month, in USD (null = not entered) */
+  hostingCostUsd: numeric("hosting_cost_usd", { precision: 10, scale: 2 }),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -16,12 +16,15 @@ export async function saveSettings(_: SettingsState, fd: FormData): Promise<Sett
   const fee = parseAmount(String(fd.get("feeAlertPct") ?? ""));
   const drift = Number(fd.get("driftAlertPts"));
   const stale = Number(fd.get("stalePriceDays"));
+  const hostingRaw = String(fd.get("hostingCostUsd") ?? "").trim();
+  const hosting = hostingRaw === "" ? null : parseAmount(hostingRaw);
   if (!name) return { error: "Le foyer doit avoir un nom." };
   if (!monthly || Number(monthly) <= 0) return { error: "Versement mensuel invalide." };
   if (!fee || Number(fee) <= 0 || Number(fee) > 50) return { error: "Seuil de frais entre 0 et 50 %." };
   if (!(drift >= 1 && drift <= 50)) return { error: "Seuil de rééquilibrage entre 1 et 50 points." };
   if (!(stale >= 1 && stale <= 365)) return { error: "Délai des cours entre 1 et 365 jours." };
-  const after = { name, monthlyContribution: monthly, feeAlertPct: fee, driftAlertPts: drift, stalePriceDays: stale };
+  if (hostingRaw !== "" && (hosting === null || Number(hosting) < 0 || Number(hosting) > 1000)) return { error: "Coût d'hébergement invalide (en USD par mois)." };
+  const after = { name, monthlyContribution: monthly, feeAlertPct: fee, driftAlertPts: drift, stalePriceDays: stale, hostingCostUsd: hosting };
   const d = diff(h as unknown as Record<string, unknown>, after);
   if (!d.changed) return { ok: "Rien n'a changé." };
   await db.update(schema.household).set(after).where(eq(schema.household.id, h.id));

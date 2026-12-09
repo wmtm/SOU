@@ -16,7 +16,7 @@ export type FactStatus = "confirme" | "a_verifier";
 
 export type Fact = {
   id: string;
-  topic: "fsc" | "sem" | "cds" | "gov" | "funds" | "global" | "fx" | "tax" | "data";
+  topic: "fsc" | "sem" | "cds" | "gov" | "funds" | "global" | "fx" | "tax" | "data" | "hosting";
   title: string;
   text: string;
   sourceName: string;
@@ -31,6 +31,69 @@ export type Fact = {
 const CHECKED = "2026-12-08";
 
 export const FACTS: Fact[] = [
+  // ---------------------------------------------------------------- Hosting (cost of S.O.U. itself)
+  {
+    id: "mra-customs-usd",
+    topic: "fx",
+    title: "Taux de change de référence (douane MRA)",
+    text:
+      "Pour la semaine du 30 novembre au 6 décembre 2026, la MRA fixe le dollar américain à Rs 47,8163 pour les besoins douaniers. S.O.U. utilise ce taux seulement quand vous n'avez saisi aucun taux USD dans « Cours & change ». Ce n'est pas le taux que votre banque vous appliquera : il sert d'ordre de grandeur.",
+    sourceName: "MRA – Rate of exchange for customs purposes, semaine 48/2026",
+    sourceUrl: "https://www.mra.mu/download/RateOfExchangeWk482026.pdf",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+  },
+  {
+    id: "render-paid-pricing",
+    topic: "hosting",
+    title: "Render : service web Starter et Postgres Basic",
+    text:
+      "Chez Render, un service web Starter (512 Mo de RAM, toujours allumé) coûte 7 USD par mois. Une base PostgreSQL Basic-256mb coûte 6 USD par mois, plus le stockage facturé à part. Les deux ensemble : environ 13 USD par mois avant stockage et bande passante.",
+    sourceName: "Render – Pricing",
+    sourceUrl: "https://render.com/pricing",
+    more: [{ name: "Render – How much does cloud application hosting cost", url: "https://render.com/articles/how-much-does-cloud-application-hosting-cost-for-small-businesses" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Le prix du stockage diffère selon les pages (0,25 ou 0,30 USD par Go et par mois) : à vérifier sur la page tarifs. Avec 1 Go, cela reste inférieur à 0,30 USD.",
+  },
+  {
+    id: "render-free-limits",
+    topic: "hosting",
+    title: "Render gratuit : mise en veille et base qui expire",
+    text:
+      "Un service web gratuit Render s'endort après 15 minutes sans visite et met environ une minute à se réveiller. Une base PostgreSQL gratuite Render expire 30 jours après sa création et n'a aucune sauvegarde : inutilisable pour de vraies données.",
+    sourceName: "Render – Deploy for Free",
+    sourceUrl: "https://render.com/docs/free",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+  },
+  {
+    id: "render-pitr",
+    topic: "hosting",
+    title: "Render : restauration de la base payante",
+    text:
+      "Les bases PostgreSQL payantes de Render permettent une restauration à un instant donné (point-in-time recovery) sur les 3 derniers jours pour un espace de travail Hobby, 7 jours pour Pro ou plus. Pas de restauration possible sur les 10 dernières minutes.",
+    sourceName: "Render – Postgres Recovery and Backups",
+    sourceUrl: "https://render.com/docs/postgresql-backups",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+  },
+  {
+    id: "neon-free",
+    topic: "hosting",
+    title: "Neon : base PostgreSQL gratuite",
+    text:
+      "Le plan gratuit de Neon inclut, par projet : 1 Go de stockage et 100 heures de calcul (CU-heures) par mois. La base s'endort après 5 minutes sans requête et se réveille automatiquement. Historique de restauration : 6 heures seulement.",
+    sourceName: "Neon – Pricing",
+    sourceUrl: "https://neon.com/pricing",
+    more: [
+      { name: "Neon – Free plan limits and quotas", url: "https://neon.com/faqs/free-plan-limits-and-quotas" },
+      { name: "Neon – History window", url: "https://neon.com/docs/introduction/history-window" },
+    ],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Des pages plus anciennes de Neon donnent d'autres chiffres (50 heures, 0,5 Go, 24 h d'historique) : les valeurs ci-dessus sont celles de la documentation actuelle. 6 heures d'historique ne suffisent pas comme sauvegarde : d'où les sauvegardes quotidiennes prévues (étape 6).",
+  },
   // ---------------------------------------------------------------- FSC
   {
     id: "fsc-register",
@@ -474,4 +537,5 @@ export const TOPIC_LABELS: Record<Fact["topic"], string> = {
   fx: "Change et virements",
   tax: "Impôts (MRA)",
   data: "Données de marché",
+  hosting: "Hébergement de S.O.U.",
 };

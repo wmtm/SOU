@@ -22,6 +22,13 @@
       "when": 1796733056580,
       "tag": "0002_intermediaries_news",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796784053642,
+      "tag": "0003_hosting_cost",
+      "breakpoints": true
     }
   ]
 }

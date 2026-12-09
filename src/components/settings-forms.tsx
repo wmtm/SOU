@@ -4,7 +4,7 @@ import { saveSettings } from "@/app/actions/settings";
 import { startForReal } from "@/app/actions/household";
 import { btn, Field, inputCls, Notice } from "@/components/ui";
 
-export function SettingsForm({ d }: { d: { name: string; monthly: string; fee: string; drift: number; stale: number } }) {
+export function SettingsForm({ d }: { d: { name: string; monthly: string; fee: string; drift: number; stale: number; hosting: string } }) {
   const [state, action, pending] = useActionState(saveSettings, undefined);
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
@@ -22,6 +22,9 @@ export function SettingsForm({ d }: { d: { name: string; monthly: string; fee: s
       </Field>
       <Field label="Signaler un cours ancien après (jours)">
         <input name="stalePriceDays" type="number" min={1} max={365} defaultValue={d.stale} className={inputCls} />
+      </Field>
+      <Field label="Coût de l'hébergement de S.O.U. (USD / mois)" hint="Facture Render (+ Neon) : comptée dans la page Frais.">
+        <input name="hostingCostUsd" inputMode="decimal" defaultValue={d.hosting} placeholder="Ex. 7" className={inputCls} />
       </Field>
       <div className="flex items-end">
         <button className={btn.primary + " w-full"} disabled={pending}>Enregistrer</button>

@@ -1,0 +1,1 @@
+ALTER TABLE "household" ADD COLUMN "hosting_cost_usd" numeric(10, 2);

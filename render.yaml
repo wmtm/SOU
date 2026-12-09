@@ -1,5 +1,8 @@
-# Render Blueprint for S.O.U. — https://render.com/docs/blueprint-spec
-# One web service (Next.js) + one managed PostgreSQL database.
+# Render Blueprint for S.O.U. (recommended, ~7 USD/month) — https://render.com/docs/blueprint-spec
+# One web service (Next.js, Starter plan). The database lives on Neon's free plan:
+# create it first (see README, "Deploying"), then paste its connection string
+# into DATABASE_URL when Render asks.
+# Alternative with the database at Render too (~13 USD/month): render.full.yaml
 services:
   - type: web
     name: sou
@@ -14,21 +17,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # Neon connection string, ending in ?sslmode=require. Asked at creation time.
       - key: DATABASE_URL
-        fromDatabase:
-          name: sou-db
-          property: connectionString
+        sync: false
       - key: BETTER_AUTH_SECRET
         generateValue: true
       # Comma-separated emails of the two people allowed to sign up. Asked at creation time.
       - key: ALLOWED_EMAILS
         sync: false
-
-databases:
-  - name: sou-db
-    databaseName: sou
-    user: sou
-    plan: basic-256mb
-    region: frankfurt
-    postgresMajorVersion: "16"
-    ipAllowList: [] # only reachable from Render services

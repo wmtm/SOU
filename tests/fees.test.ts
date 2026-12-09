@@ -94,3 +94,16 @@ describe("formatting and parsing", () => {
     expect(parseAmount("")).toBeNull();
   });
 });
+
+import { hostingShare } from "@/lib/money/hosting";
+describe("hostingShare", () => {
+  it("converts USD to MUR and gives the share of the monthly contribution", () => {
+    const r = hostingShare("7", "47.8163", "2000");
+    expect(r.mur.toFixed(2)).toBe("334.71");
+    expect(r.pct!.toFixed(2)).toBe("16.74");
+    expect(r.yearlyMur.toFixed(2)).toBe("4016.57");
+  });
+  it("returns no percentage without a contribution", () => {
+    expect(hostingShare("13", "47", "0").pct).toBeNull();
+  });
+});
