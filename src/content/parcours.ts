@@ -138,7 +138,7 @@ export const PARCOURS: Parcours[] = [
     returns:
       "Variable : dépend de ce que contient le fonds. Un fonds obligataire bouge peu ; un fonds actions peut baisser fortement certaines années. Les performances passées sont publiées dans la fiche (factsheet) mais ne garantissent rien.",
     fees:
-      "Trois couches à regarder : frais d'entrée (à l'achat), frais de sortie (à la revente), frais de gestion annuels (prélevés dans la valeur des parts). Exemple vérifiable : MCB Titan Fund, entrée 0,75 %, sortie 0,25 %, gestion 0,80 %/an (fiche 2024).",
+      "Trois couches à regarder : frais d'entrée (à l'achat), frais de sortie (à la revente), frais de gestion annuels (prélevés dans la valeur des parts). Exemple vérifiable : MCB Tracker Fund, entrée 0,75 %, sortie 0,25 %, gestion 0,80 %/an plus jusqu'à 0,45 %/an d'autres frais annuels (fiche d'octobre 2026).",
     factIds: ["funds-authorised", "funds-mcb-titan", "funds-mcb-2035", "funds-mcb-oriental", "funds-sicom-general", "tax-trust-distributions"],
     who: [
       "Les sociétés de gestion et leurs distributeurs (banques, courtiers).",
@@ -153,7 +153,7 @@ export const PARCOURS: Parcours[] = [
       "Parfois : justificatif de revenus / origine des fonds (KYC)",
     ],
     minimums:
-      "Plans d'épargne mensuels dès Rs 500 (MCB Titan Fund, MCB Oriental Fund, SICOM General Fund) ou Rs 1 000 (MCB 2035 Target Date Fund) selon les fiches consultées. Versements ponctuels : souvent Rs 10 000 ou plus.",
+      "Plans d'épargne mensuels dès Rs 500 (MCB Tracker Fund, SICOM General Fund) ou Rs 1 000 (MCB 2035 Target Date Fund, fiche 2024) selon les fiches consultées. Versements ponctuels : souvent Rs 10 000 ou plus.",
     steps: [
       { title: "Comparer 2 ou 3 fonds", detail: "Lisez les fiches (factsheets) : ce que le fonds contient, son niveau de risque, ses frais, sa politique de distribution.", duration: "1 soirée" },
       { title: "Vérifier l'agrément FSC", detail: "Cherchez le fonds et son gestionnaire dans le registre de la FSC.", duration: "15 min" },

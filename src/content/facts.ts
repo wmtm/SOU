@@ -9,7 +9,8 @@
  *
  * Research notes:
  * - 2026-12-08: no direct web access; facts came from web-search extracts of the cited pages.
- * - 2026-12-09: MRA, MCB and Interactive Brokers pages were read directly and their facts updated.
+ * - 2026-12-09: MRA, MCB, MCB Capital Markets, SICOM, IRS, Twelve Data and Interactive Brokers pages
+ *   were read directly and their facts updated.
  *   FSC (bot protection), SEM (connection reset) and Bank of Mauritius (certificate error) could
  *   not be opened from the research environment; their facts stay "à vérifier".
  */
@@ -286,46 +287,51 @@ export const FACTS: Fact[] = [
   {
     id: "funds-mcb-titan",
     topic: "funds",
-    title: "Exemple : MCB Titan Fund (suit l'indice SEM-10)",
+    title: "Exemple : MCB Tracker Fund (suit l'indice SEM-10)",
     text:
-      "Fiche de mars 2024 : plan d'épargne mensuel dès MUR 500 ; frais d'entrée 0,75 % ; frais de sortie 0,25 % ; frais de gestion 0,80 % par an.",
-    sourceName: "MCB Capital Markets – Factsheet MCB Titan Fund (mars 2024)",
-    sourceUrl: "https://www.mcbcapitalmarkets.mu/en/media/capitalmarkets/MCBTF_Factsheet_March%202024_tcm74-35413.pdf",
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Fiche datée de 2024 : demandez la fiche la plus récente.",
+      "Fiche d'octobre 2026 : plan d'épargne mensuel dès MUR 500 ; versement ponctuel minimum l'équivalent de 50 parts. Frais d'entrée 0,75 % et de sortie 0,25 % (inclus dans les prix d'émission et de rachat). Frais annuels : gestion 0,80 %, plus fiduciaire (jusqu'à 0,10 %), dépositaire (jusqu'à 0,10 %) et registre (jusqu'à 0,25 %). Valorisation chaque vendredi.",
+    sourceName: "MCB Capital Markets – Factsheet MCB Tracker Fund (octobre 2026)",
+    sourceUrl: "https://mcbcapitalmarkets.mu/docs/mcbcapitalmarketlibraries/mutual-funds/tracker-fund/factsheet/mcbtf-factsheet.pdf",
+    more: [{ name: "MCB Capital Markets – MCB Tracker Fund", url: "https://mcbcapitalmarkets.mu/investment-products/mutual-funds/listing/mcb-tracker-fund" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Additionnés, les frais annuels peuvent atteindre environ 1,25 % par an, au-delà des 0,80 % de gestion seuls. Ce fonds s'appelait auparavant « MCB Titan Fund » dans nos notes (même code MCBTF).",
   },
   {
     id: "funds-mcb-2035",
     topic: "funds",
     title: "Exemple : MCB 2035 Target Date Fund",
     text:
-      "Fiche de mars 2024 : premier versement MUR 25 000, versements suivants MUR 10 000, ou plan d'épargne mensuel dès MUR 1 000. Distributeur principal : MCB Stockbrokers Ltd. Fonds autorisé comme CIS par la FSC.",
-    sourceName: "MCB Capital Markets – Factsheet MCB 2035 Target Date Fund (mars 2024)",
-    sourceUrl: "https://www.mcbcapitalmarkets.mu/en/media/capitalmarkets/MCBTDF2035_Factsheet_March%202024_tcm74-35420.pdf",
-    lastChecked: CHECKED,
+      "Toujours proposé : la liste officielle des fonds MCB affiche une valeur de part au 30/11/2026 (des fonds 2025, 2030 et 2040 existent aussi). Selon la fiche de mars 2024 : premier versement MUR 25 000, versements suivants MUR 10 000, ou plan d'épargne mensuel dès MUR 1 000.",
+    sourceName: "MCB Capital Markets – Mutual funds listing",
+    sourceUrl: "https://mcbcapitalmarkets.mu/investment-products/mutual-funds/listing",
+    more: [{ name: "Factsheet MCB 2035 (mars 2024)", url: "https://www.mcbcapitalmarkets.mu/en/media/capitalmarkets/MCBTDF2035_Factsheet_March%202024_tcm74-35420.pdf" }],
+    lastChecked: "2026-12-09",
     status: "a_verifier",
+    note: "Existence du fonds confirmée ; montants minimums tirés d'une fiche de 2024, à confirmer sur la fiche actuelle.",
   },
   {
     id: "funds-mcb-oriental",
     topic: "funds",
-    title: "Exemple : MCB Oriental Fund",
-    text: "Fiche de mars 2024 (classe retail accumulation) : versement minimum MUR 10 000 ou 50 parts ; plan d'épargne mensuel dès MUR 500.",
-    sourceName: "MCB Capital Markets – Factsheet MCBOF (mars 2024)",
-    sourceUrl: "https://www.mcbcapitalmarkets.mu/en/media/capitalmarkets/MCBOF_Factsheet_March%202024_tcm74-35416.pdf",
-    lastChecked: CHECKED,
+    title: "MCB Oriental Fund : plus dans la liste actuelle",
+    text: "Une fiche de mars 2024 indiquait un plan d'épargne mensuel dès MUR 500. Ce fonds n'apparaît plus dans la liste des fonds MCB consultée le 09/12/2026 (il a pu être renommé, fusionné ou fermé).",
+    sourceName: "MCB Capital Markets – Mutual funds listing",
+    sourceUrl: "https://mcbcapitalmarkets.mu/investment-products/mutual-funds/listing",
+    lastChecked: "2026-12-09",
     status: "a_verifier",
+    note: "Ne vous basez pas sur ce fonds : demandez à MCB ce qu'il est devenu.",
   },
   {
     id: "funds-sicom-general",
     topic: "funds",
     title: "Exemple : SICOM General Fund",
     text:
-      "SICOM propose un plan d'épargne mensuel dès Rs 500 par porteur de parts. Avec ce plan, aucun certificat n'est émis ; un relevé est envoyé tous les six mois.",
+      "Plan d'épargne mensuel dès Rs 500 par porteur de parts (formulaire et ordre permanent à envoyer au moins 10 jours ouvrables avant la fin du mois). Investissement ponctuel minimum Rs 500. Avec le plan mensuel, pas de certificat : relevés semestriels au 30 juin et au 31 décembre. SICOM met en avant des dividendes non imposables et une assurance vie offerte aux porteurs individuels.",
     sourceName: "SICOM – General Fund",
     sourceUrl: "https://sicom.mu/individual/save/unit-trust/general-fund",
-    lastChecked: CHECKED,
-    status: "a_verifier",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Les frais du fonds ne figurent pas sur cette page : demandez-les avant de souscrire.",
   },
 
   // ---------------------------------------------------------------- Global broker
@@ -492,15 +498,15 @@ export const FACTS: Fact[] = [
     title: "Dividendes américains : retenue à la source de 30 %",
     text:
       "Nous n'avons trouvé aucune convention fiscale générale entre les États-Unis et Maurice (seulement un accord d'échange d'informations signé en 2013 et un accord FATCA). Sans convention, le taux légal américain de retenue sur les dividendes versés à un non-résident est de 30 %. Le formulaire W-8BEN sert à attester que vous n'êtes pas une « US person » ; il ne réduit le taux que s'il existe une convention.",
-    sourceName: "PwC Tax Summaries – Mauritius withholding taxes",
-    sourceUrl: "https://taxsummaries.pwc.com/mauritius/corporate/withholding-taxes",
+    sourceName: "IRS – United States income tax treaties A to Z",
+    sourceUrl: "https://www.irs.gov/businesses/international-businesses/united-states-income-tax-treaties-a-to-z",
     more: [
-      { name: "IRS – Tax treaties A to Z", url: "https://www.irs.gov/individuals/international-taxpayers/tax-treaties-a-to-z" },
+      { name: "PwC Tax Summaries – Mauritius withholding taxes", url: "https://taxsummaries.pwc.com/mauritius/corporate/withholding-taxes" },
       { name: "MRA – Double Taxation Agreements", url: "https://www.mra.mu/taxes-duties/international-taxation/double-taxation-agreements" },
     ],
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Recherche du 09/12/2026 : Maurice n'apparaît pas dans la liste IRS « Tax treaties A to Z » ni dans sa table des conventions en vigueur, mais ces pages n'ont pas pu être ouvertes directement. À vérifier sur votre relevé de dividendes (taux réellement retenu).",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Absence de convention confirmée : Maurice ne figure pas dans la liste de l'IRS (consultée le 09/12/2026). Le taux de 30 % est le taux légal cité par PwC ; vérifiez le taux réellement retenu sur votre relevé de dividendes.",
   },
 
   // ---------------------------------------------------------------- Data providers
@@ -520,12 +526,11 @@ export const FACTS: Fact[] = [
     topic: "data",
     title: "Cours automatiques : Twelve Data (offre gratuite)",
     text:
-      "L'offre gratuite « Basic » de Twelve Data donne 800 crédits API par jour et 8 par minute, couvre les actions et ETF américains et est réservée à l'évaluation (pas d'usage commercial).",
+      "L'offre gratuite « Basic » de Twelve Data donne 8 crédits API par minute (800 par jour). Elle est réservée à un usage personnel ou interne : les données ne doivent pas être montrées à des personnes extérieures. C'est le cas d'une application privée pour votre foyer.",
     sourceName: "Twelve Data – Pricing",
     sourceUrl: "https://twelvedata.com/pricing",
-    more: [{ name: "Twelve Data – API credits limits", url: "https://support.twelvedata.com/en/articles/5194820-api-credits-limits" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
+    lastChecked: "2026-12-09",
+    status: "confirme",
   },
 ];
 

@@ -32,7 +32,7 @@ export const FEE_PRESETS: FeePreset[] = [
     label: "Fonds local : frais d'entrée (ex. 0,75 %)",
     route: "funds",
     factIds: ["funds-mcb-titan"],
-    explain: "Frais d'entrée en % du montant investi. Les frais de gestion annuels s'y ajoutent dans la durée.",
+    explain: "Frais d'entrée en % du montant investi (0,75 % pour MCB Tracker Fund). Les frais annuels (gestion et autres, jusqu'à environ 1,25 %/an pour ce fonds) s'y ajoutent dans la durée.",
     build: () => ({ pct: 0.75 }),
     editable: ["pct"],
   },
