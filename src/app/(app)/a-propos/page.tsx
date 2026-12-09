@@ -39,7 +39,7 @@ export default async function Page() {
           <li>« Confirmé » : lu dans une source officielle ou primaire (FSC, SEM, Banque de Maurice, MRA, prestataire lui-même).</li>
           <li>« À vérifier » : source secondaire, document daté, ou information non confirmée sur une page officielle. Actuellement : {toVerify} sur {FACTS.length}.</li>
           <li>Aucun chiffre n'est inventé. Les exemples de la démo (noms, cours, taux) sont fictifs et marqués « démo ».</li>
-          <li>Note de recherche (8 décembre 2026) : les sites officiels n'ont pas pu être ouverts directement depuis l'environnement de recherche ; les faits ont été relevés à partir d'extraits publiés de ces pages. C'est pourquoi beaucoup restent « à vérifier » : cliquez sur le lien et confirmez avant d'agir.</li>
+          <li>Note de recherche (9 décembre 2026) : les pages officielles de la MRA, de la MCB et d'Interactive Brokers ont été lues directement. Celles de la FSC, de la Bourse de Maurice et de la Banque de Maurice n'ont pas pu être ouvertes depuis l'environnement de recherche : leurs faits restent « à vérifier ». Cliquez sur le lien et confirmez avant d'agir.</li>
         </ul>
       </Card>
       {topics.map((t) => (

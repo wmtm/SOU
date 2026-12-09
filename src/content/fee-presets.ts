@@ -23,7 +23,7 @@ export const FEE_PRESETS: FeePreset[] = [
     route: "global",
     factIds: ["fx-mcb-swift", "global-ibkr-fees"],
     explain:
-      "Virement SWIFT (Rs 250) + commission de transfert 0,125 % (min. USD 10, max. USD 75) + commission IBKR minimum USD 1 par ordre. Hors frais des banques intermédiaires et marge de change (à ajouter si vous la connaissez).",
+      "Virement SWIFT (Rs 250) + commission de transfert 0,125 % (min. USD 10, max. USD 75) + commission IBKR minimum USD 1 par ordre (actions et ETF américains). Pour un ETF UCITS coté à Londres, le minimum IBKR est plus élevé (GBP 3 par ordre au tarif Fixed) : augmentez les « frais fixes » en conséquence. Hors frais des banques intermédiaires et marge de change (à ajouter si vous la connaissez).",
     build: (usd) => ({ fixed: 250 + 1 * usd, pct2: 0.125, pct2Min: 10 * usd, pct2Max: 75 * usd, fxPct: 0 }),
     editable: ["fixed", "pct2", "pct2Min", "pct2Max", "fxPct"],
   },

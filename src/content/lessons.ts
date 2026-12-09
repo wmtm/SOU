@@ -331,7 +331,7 @@ export const LESSONS: Lesson[] = [
     body: [
       "Ceci est une introduction, pas un conseil fiscal. Toutes les règles sont détaillées, sourcées et datées dans « Impôts & documents ».",
       "- Dividendes de sociétés mauriciennes : la MRA les liste comme revenus exonérés.",
-      "- Revenus étrangers (dividendes d'ETF, etc.) : en principe imposables à Maurice s'ils sont rapatriés, avec un crédit pour l'impôt étranger déjà payé (à vérifier).",
+      "- Revenus étrangers (dividendes d'ETF, etc.) : imposables à Maurice s'ils sont rapatriés (confirmé par la MRA), avec un crédit possible pour l'impôt étranger déjà payé (à vérifier).",
       "- Retenue à la source étrangère : le pays de l'entreprise peut prélever un impôt avant de vous verser le dividende (par exemple 30 % pour les dividendes américains en l'absence de convention, à vérifier).",
       "- Gardez tous les relevés : S.O.U. prépare un récapitulatif annuel par type et par pays.",
     ],

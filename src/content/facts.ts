@@ -7,9 +7,11 @@
  * - status "a_verifier": secondary source, dated document, or not confirmed on an official page.
  * - Never invent a fact, fee or rule. If unsure → "a_verifier".
  *
- * Research note (2026-12-08): the research environment could not open these websites directly
- * (network policy), so facts were collected from web-search extracts of the cited pages. That is
- * why many items are flagged "à vérifier": please open the link and confirm before acting.
+ * Research notes:
+ * - 2026-12-08: no direct web access; facts came from web-search extracts of the cited pages.
+ * - 2026-12-09: MRA, MCB and Interactive Brokers pages were read directly and their facts updated.
+ *   FSC (bot protection), SEM (connection reset) and Bank of Mauritius (certificate error) could
+ *   not be opened from the research environment; their facts stay "à vérifier".
  */
 
 export type FactStatus = "confirme" | "a_verifier";
@@ -332,37 +334,38 @@ export const FACTS: Fact[] = [
     topic: "global",
     title: "Interactive Brokers et les résidents mauriciens",
     text:
-      "Des comparateurs indiquent que les résidents de Maurice peuvent ouvrir un compte Interactive Brokers en ligne (pièce d'identité nationale ou passeport, déclaration de résidence fiscale), servi par une entité internationale du groupe. Nous n'avons pas pu le confirmer sur une page officielle d'IBKR.",
-    sourceName: "CompareBroker – Interactive Brokers in Mauritius (source secondaire)",
-    sourceUrl: "https://comparebroker.io/brokers/is-interactive-brokers-legal-in-mauritius",
-    more: [{ name: "Interactive Brokers – Ouvrir un compte", url: "https://www.interactivebrokers.com/en/index.php?f=5015" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Vérifiez que « Mauritius » apparaît dans la liste des pays lors de l'inscription, et quelle entité IBKR vous servira.",
+      "Maurice figure dans la liste officielle des pays et territoires où Interactive Brokers ouvre des comptes. L'entité IBKR qui porte le compte dépend en général du pays de résidence légale ; elle est indiquée en haut du relevé d'activité dans le Client Portal.",
+    sourceName: "Interactive Brokers – Available Countries and Territories",
+    sourceUrl: "https://www.interactivebrokers.com/en/accounts/open-account-country-list.php",
+    more: [{ name: "IBKR – Which IBKR entity carries my account?", url: "https://www.interactivebrokers.com/support/faq/content/ibkr-entity-carries-account-38458938" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Le guide IBKR des entités par pays indiquerait IBLLC-US (Interactive Brokers LLC, États-Unis) pour Maurice : page non consultée directement, à vérifier sur votre relevé. Cela compte pour la protection des avoirs et la fiscalité.",
   },
   {
     id: "global-ibkr-fees",
     topic: "global",
-    title: "Interactive Brokers : commissions sur actions/ETF américains",
+    title: "Interactive Brokers : commissions sur actions et ETF",
     text:
-      "Tarif « Fixed » IBKR Pro : USD 0,005 par action, minimum USD 1,00 par ordre, maximum 1 % de la valeur de l'ordre (une page régionale indique un autre minimum), frais de bourse/régulation en plus selon les cas. Pas de dépôt minimum pour ouvrir un compte (USD 0).",
-    sourceName: "Interactive Brokers – Commissions & Fees",
-    sourceUrl: "https://www.interactivebrokers.com/en/pricing/commissions-home.php",
-    more: [{ name: "IBKR – Fact sheet", url: "https://www.interactivebrokers.com/en/general/about/ibkr-fact-sheet.php" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Le barème dépend de l'entité IBKR qui vous sert : vérifiez-le dans votre espace client.",
+      "Tarif IBKR Pro « Fixed » sur les marchés américains : USD 0,005 par action, minimum USD 1,00 par ordre, maximum 1 % de la valeur de l'ordre. Au Royaume-Uni (Bourse de Londres, où sont cotés beaucoup d'ETF UCITS irlandais) : 0,05 % de la valeur de l'ordre, minimum GBP 3,00 par ordre en livres au tarif Fixed (GBP 1,00 au tarif Tiered, frais de bourse et de compensation en plus).",
+    sourceName: "Interactive Brokers – Commissions Stocks, ETFs and Warrants",
+    sourceUrl: "https://www.interactivebrokers.com/en/pricing/commissions-stocks.php",
+    more: [{ name: "IBKR – Commissions & Fees", url: "https://www.interactivebrokers.com/en/pricing/commissions-home.php" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Avec Rs 2 000 par ordre, ce sont les minimums par ordre qui comptent, pas les pourcentages. Le minimum pour un ETF coté à Londres en dollars n'est pas affiché clairement : vérifiez-le dans l'aperçu de l'ordre avant de valider.",
   },
   {
     id: "global-other-brokers",
     topic: "global",
-    title: "Autres courtiers internationaux",
+    title: "Alternative locale : MCB Securities sur les marchés mondiaux",
     text:
-      "Nous n'avons pas pu confirmer d'autres courtiers internationaux acceptant les résidents mauriciens à partir de sources officielles. MCB indique proposer, via son service de courtage, des actions, obligations et ETF cotés à la SEM et sur les marchés mondiaux : c'est une alternative locale à comparer.",
+      "MCB indique que MCB Securities (groupe MCB Capital Markets) ouvre les comptes CDS et permet de négocier actions, obligations et ETF cotés à la SEM et sur les marchés mondiaux (plus de 50 000 titres), MCB Ltd assurant la garde des avoirs. C'est une alternative locale à comparer avec un courtier étranger, frais compris.",
     sourceName: "MCB – Brokerage & investments",
     sourceUrl: "https://mcb.mu/personal/investments/brokerage-investments",
-    lastChecked: CHECKED,
-    status: "a_verifier",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Les frais de MCB Securities pour les marchés étrangers ne sont pas publiés sur cette page : demandez la grille (modèle d'e-mail « grille tarifaire »). Nous n'avons pas vérifié d'autres courtiers internationaux.",
   },
   {
     id: "global-ucits",
@@ -384,12 +387,13 @@ export const FACTS: Fact[] = [
     topic: "fx",
     title: "Coût d'un virement international (exemple MCB)",
     text:
-      "Grille tarifaire MCB (non datée) : virement SWIFT sortant via internet banking MUR 250, hors frais des banques étrangères, plus une commission de transfert de 0,125 % (minimum USD 10, maximum USD 75 ou équivalent). Transfert entre comptes en devises : USD 5.",
-    sourceName: "MCB – Select Pricing (PDF)",
-    sourceUrl: "https://mcb.mu/docs/mcbselectlibraries/default-document-library/Select-Pricing.pdf",
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Grille d'un segment client précis, non datée. Demandez la grille de VOTRE banque avant le premier virement.",
+      "Barème MCB pour les particuliers (mis à jour le 23/11/2026) : virement SWIFT sortant MUR 250 via internet banking ou MUR 500 au guichet, hors frais des banques étrangères (variables selon le pays). Sur un compte en devises, une commission de transfert de 0,125 % (minimum USD 10, maximum USD 75) s'ajoute aux opérations de débit.",
+    sourceName: "MCB – Statement of Principal Interest Rates and Service Charges (BoM template)",
+    sourceUrl: "https://mcb.mu/docs/mcb/rates-fees/bom/bom-template.pdf",
+    more: [{ name: "MCB – Select Pricing (PDF)", url: "https://mcb.mu/docs/mcbselectlibraries/default-document-library/Select-Pricing.pdf" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Le calculateur compte la commission de 0,125 % (min. USD 10) à chaque envoi, par prudence : elle s'applique au débit d'un compte en devises. Si vous envoyez depuis un compte en roupies, c'est la marge de change qui joue à la place : demandez le détail à votre banque.",
   },
   {
     id: "fx-spread",
@@ -421,49 +425,55 @@ export const FACTS: Fact[] = [
     topic: "tax",
     title: "Revenus étrangers : imposables s'ils sont rapatriés",
     text:
-      "Selon PwC, un résident mauricien est imposé sur ses revenus de source mauricienne et sur ses revenus étrangers rapatriés à Maurice. Un crédit d'impôt pour l'impôt étranger effectivement payé peut être déduit de l'impôt mauricien dû sur ce même revenu.",
-    sourceName: "PwC Tax Summaries – Mauritius, individual",
-    sourceUrl: "https://taxsummaries.pwc.com/mauritius/individual/taxes-on-personal-income",
+      "Selon la MRA, un particulier résident est imposé à Maurice sur tous ses revenus de source mauricienne ou rapatriés (« remitted ») à Maurice ; les revenus de placement et d'intérêts étrangers sont des revenus étrangers. Est résident notamment celui qui est présent à Maurice 183 jours ou plus dans l'année de revenu. Selon PwC, un crédit pour l'impôt étranger effectivement payé peut réduire l'impôt mauricien sur ce même revenu.",
+    sourceName: "MRA – Foreign Income",
+    sourceUrl: "https://www.mra.mu/index.php/individuals/foreign-income",
     more: [{ name: "PwC – Foreign tax relief", url: "https://taxsummaries.pwc.com/mauritius/individual/foreign-tax-relief-and-tax-treaties" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "La notion de « rapatriement » pour un compte-titres à l'étranger est à clarifier avec un conseiller fiscal.",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Le principe est confirmé par la MRA. Le crédit d'impôt étranger (source PwC) et la notion exacte de « rapatriement » pour des dividendes laissés sur un compte à l'étranger restent à préciser avec un conseiller fiscal.",
   },
   {
     id: "tax-rates",
     topic: "tax",
     title: "Barème de l'impôt sur le revenu (depuis le 1er juillet 2025)",
     text:
-      "Selon PwC et Deloitte, trois tranches s'appliquent à partir de l'année de revenu commençant le 1er juillet 2025 : 0 %, 10 % et 20 %, la première tranche (jusqu'à Rs 500 000 par an) étant à 0 %. Ce barème est prévu pour trois années de revenu (jusqu'au 30 juin 2028). Une « Fair Share Contribution » de 15 % vise les personnes dont le revenu total annuel (dividendes locaux compris) dépasse Rs 12 millions.",
-    sourceName: "PwC Tax Summaries – Mauritius, taxes on personal income",
-    sourceUrl: "https://taxsummaries.pwc.com/mauritius/individual/taxes-on-personal-income",
-    more: [{ name: "Deloitte – Mauritius Highlights 2026", url: "https://www.deloitte.com/content/dam/assets-shared/docs/services/tax/2026/dttl-tax-mauritiushighlights-2026.pdf" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Les seuils des tranches à 10 % et 20 % n'ont pas pu être confirmés.",
+      "Selon la MRA, depuis le 1er juillet 2025 le revenu imposable annuel d'un particulier est taxé ainsi : premières Rs 500 000 à 0 %, Rs 500 000 suivantes à 10 %, le reste à 20 %. Un particulier dont le revenu net total dépasse Rs 500 000 doit déposer une déclaration.",
+    sourceName: "MRA – Obligation to file a return (Tax Rates)",
+    sourceUrl: "https://www.mra.mu/index.php/individuals/obligation-to-file-a-return",
+    more: [
+      { name: "PwC Tax Summaries – Mauritius, taxes on personal income", url: "https://taxsummaries.pwc.com/mauritius/individual/taxes-on-personal-income" },
+      { name: "Deloitte – Mauritius Highlights 2026", url: "https://www.deloitte.com/content/dam/assets-shared/docs/services/tax/2026/dttl-tax-mauritiushighlights-2026.pdf" },
+    ],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "PwC et Deloitte mentionnent aussi une « Fair Share Contribution » de 15 % au-delà de Rs 12 millions de revenu annuel : non vérifiée sur le site de la MRA.",
   },
   {
     id: "tax-no-cgt",
     topic: "tax",
-    title: "Pas d'impôt sur les plus-values",
-    text: "Plusieurs guides fiscaux indiquent qu'il n'y a pas d'impôt sur les plus-values (capital gains tax) à Maurice.",
-    sourceName: "Chambers – Private Wealth 2026: Mauritius",
-    sourceUrl: "https://chambers.com/practice-guides/guides/private-wealth-2026/mauritius/law-and-practice",
-    lastChecked: CHECKED,
-    status: "a_verifier",
-    note: "Attention : des opérations fréquentes peuvent être qualifiées de revenu commercial. À confirmer.",
+    title: "Gains sur la vente de titres : exonérés",
+    text:
+      "La MRA liste parmi les revenus exonérés « les gains ou profits tirés de la vente de parts (units), de titres ou d'obligations » par une personne. Revendre des actions, des parts de fonds ou des obligations avec un gain ne crée donc pas d'impôt sur ce gain.",
+    sourceName: "MRA – Exempt Income",
+    sourceUrl: "https://www.mra.mu/index.php/individuals/exempt-income",
+    more: [{ name: "Chambers – Private Wealth 2026: Mauritius", url: "https://chambers.com/practice-guides/guides/private-wealth-2026/mauritius/law-and-practice" }],
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Les dividendes et intérêts reçus suivent leurs propres règles (voir ces fiches). Des achats-reventes très fréquents pourraient être vus comme une activité commerciale : rien de tel avec un plan mensuel.",
   },
   {
     id: "tax-interest",
     topic: "tax",
-    title: "Intérêts : en principe imposables",
+    title: "Intérêts : comptes d'épargne exonérés, le reste en principe imposable",
     text:
-      "Les intérêts perçus par un particulier résident sont en principe imposables comme ses autres revenus. Certaines exonérations existent (liste dans la Partie II de la Second Schedule de l'Income Tax Act) ; des sources les mentionnent pour certains intérêts sur titres d'État ou obligations cotées, sans que nous ayons pu confirmer qu'elles s'appliquent à un particulier résident.",
+      "La MRA liste parmi les revenus exonérés « les intérêts sur un compte d'épargne ou de dépôt à terme détenu par un particulier » auprès d'une banque ou d'une institution de dépôt agréée. Les intérêts de titres d'État ou d'obligations ne figurent pas dans cette liste résumée : ils sont donc a priori imposables comme vos autres revenus, sauf exonération particulière prévue par la Partie II de la Second Schedule de l'Income Tax Act.",
     sourceName: "MRA – Exempt Income",
-    sourceUrl: "https://www.mra.mu/individuals/exempt-income",
+    sourceUrl: "https://www.mra.mu/index.php/individuals/exempt-income",
     more: [{ name: "MRA – Income Tax Act 1995 (consolidé)", url: "https://mra.mu/download/ITAConsolidated.pdf" }],
-    lastChecked: CHECKED,
-    status: "a_verifier",
+    lastChecked: "2026-12-09",
+    status: "confirme",
+    note: "Confirmé pour l'épargne et les dépôts à terme. Pour une émission précise de titres d'État, lisez le prospectus : il indique parfois le traitement fiscal.",
   },
   {
     id: "tax-trust-distributions",
@@ -490,7 +500,7 @@ export const FACTS: Fact[] = [
     ],
     lastChecked: CHECKED,
     status: "a_verifier",
-    note: "Vérifiez l'absence de Maurice dans la liste IRS des conventions avant de vous y fier.",
+    note: "Recherche du 09/12/2026 : Maurice n'apparaît pas dans la liste IRS « Tax treaties A to Z » ni dans sa table des conventions en vigueur, mais ces pages n'ont pas pu être ouvertes directement. À vérifier sur votre relevé de dividendes (taux réellement retenu).",
   },
 
   // ---------------------------------------------------------------- Data providers

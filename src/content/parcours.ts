@@ -97,7 +97,7 @@ export const PARCOURS: Parcours[] = [
     ],
     warnings: [
       "Revendre avant l'échéance est possible pour certains titres, mais le prix peut alors être inférieur à ce que vous avez payé.",
-      "Le traitement fiscal des intérêts est à vérifier (voir Impôts).",
+      "Les intérêts des titres d'État sont a priori imposables (seuls les intérêts d'épargne et de dépôts à terme sont exonérés, selon la MRA) : voir Impôts.",
     ],
     templates: [
       {
