@@ -20,6 +20,8 @@ const KEYS: Record<string, string> = {
   actualites: "Actualités",
   charte: "Charte",
   decisions: "Décisions",
+  plans: "Plans du mois",
+  checklists: "Check-lists",
   journal: "Journal",
 };
 

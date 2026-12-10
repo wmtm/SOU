@@ -10,9 +10,8 @@ import Link from "next/link";
 import { Badge, FactRef } from "@/components/ui";
 import { HOSTING_OPTIONS } from "@/content/hosting";
 import { hostingShare } from "@/lib/money/hosting";
+import { MRA_USD_FALLBACK } from "@/content/fx";
 
-/** Fallback when no USD rate was entered: MRA customs rate, see fact "mra-customs-usd". */
-const MRA_USD_FALLBACK = "47.8163";
 
 export const metadata = { title: "Frais" };
 

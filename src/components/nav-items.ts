@@ -1,5 +1,6 @@
 export const NAV = [
   { href: "/", label: "Accueil", icon: "🏠" },
+  { href: "/plan", label: "Plan du mois", icon: "🗓️" },
   { href: "/parcours", label: "Parcours", icon: "🧭" },
   { href: "/demarches", label: "Mes démarches", icon: "📋" },
   { href: "/portefeuille", label: "Portefeuille", icon: "💼" },

@@ -20,6 +20,8 @@ const EXPORTS = [
   ["actualites", "Actualités"],
   ["charte", "Charte"],
   ["decisions", "Décisions à deux"],
+  ["plans", "Plans du mois"],
+  ["checklists", "Check-lists"],
   ["journal", "Journal"],
 ];
 

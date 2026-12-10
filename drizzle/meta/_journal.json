@@ -36,6 +36,13 @@
       "when": 1796797318101,
       "tag": "0004_charter",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796903352226,
+      "tag": "0005_month_plan",
+      "breakpoints": true
     }
   ]
 }

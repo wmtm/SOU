@@ -44,6 +44,8 @@ export const household = pgTable("household", {
   stalePriceDays: integer("stale_price_days").notNull().default(7),
   /** What hosting S.O.U. itself costs per month, in USD (null = not entered) */
   hostingCostUsd: numeric("hosting_cost_usd", { precision: 10, scale: 2 }),
+  /** Our own minimum purchase per route for the monthly plan (MUR); missing = computed from fees */
+  planMinimums: jsonb("plan_minimums").$type<Partial<TargetMix>>().notNull().default({}),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -455,6 +457,60 @@ export const decision = pgTable(
     demo: boolean("demo").notNull().default(false),
   },
   (t) => [index("decision_household_idx").on(t.householdId, t.status)],
+);
+
+// ---------------------------------------------------------------------------
+// Plan du mois + monthly checklist
+// ---------------------------------------------------------------------------
+
+export type PlanLine = {
+  key: keyof TargetMix;
+  /** this month's share of the contribution, MUR */
+  share: string;
+  /** already set aside for this route before this month, MUR */
+  potBefore: string;
+  /** minimum purchase used for the decision, MUR (null = none) */
+  minimum: string | null;
+  action: "acheter" | "mettre_de_cote" | "rien";
+  /** amount to invest now (acheter) or total set aside after this month */
+  amount: string;
+};
+
+export const monthPlan = pgTable(
+  "month_plan",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    /** YYYY-MM */
+    month: text("month").notNull(),
+    amount: money("amount").notNull(),
+    lines: jsonb("lines").$type<PlanLine[]>().notNull(),
+    note: text("note"),
+    validatedBy: text("validated_by"),
+    validatedByName: text("validated_by_name").notNull(),
+    validatedAt: timestamp("validated_at", { withTimezone: true }).notNull().defaultNow(),
+    demo: boolean("demo").notNull().default(false),
+  },
+  (t) => [uniqueIndex("month_plan_household_month_idx").on(t.householdId, t.month)],
+);
+
+export const monthCheck = pgTable(
+  "month_check",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => household.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    item: text("item").notNull(),
+    doneBy: text("done_by"),
+    doneByName: text("done_by_name").notNull(),
+    doneAt: timestamp("done_at", { withTimezone: true }).notNull().defaultNow(),
+    demo: boolean("demo").notNull().default(false),
+  },
+  (t) => [uniqueIndex("month_check_idx").on(t.householdId, t.month, t.item)],
 );
 
 // ---------------------------------------------------------------------------

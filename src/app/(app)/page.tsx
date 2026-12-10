@@ -15,6 +15,9 @@ import { NEWS_CATEGORY } from "@/content/news";
 import type { TargetMix } from "@/db/schema";
 import { loadCharter, loadDecisions } from "@/lib/charter-data";
 import { DECISION_STATUS_LABEL, canDecide } from "@/lib/charter";
+import { checklistProgress } from "@/lib/plan-data";
+import { monthKey, monthLabel } from "@/lib/money/plan";
+import { ProgressBar } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +36,8 @@ export default async function Dashboard() {
     .orderBy(desc(schema.newsItem.pinned), desc(sql`coalesce(${schema.newsItem.publishedOn}, ${schema.newsItem.createdAt}::date)`))
     .limit(3);
   const [charter, openDecisions] = await Promise.all([loadCharter(h.id, ctx.members), loadDecisions(h.id, { open: true })]);
+  const thisMonth = monthKey();
+  const progress = await checklistProgress(h.id, thisMonth);
   const toAnswer = openDecisions.filter((d) => canDecide(d, ctx.user.id, ctx.members.length));
   const iMustSign = charter.pendingVersion && charter.missing.some((m) => m.id === ctx.user.id);
   const openReqs = await db
@@ -123,6 +128,20 @@ export default async function Dashboard() {
           </Notice>
         </div>
       )}
+
+      {/* Plan du mois */}
+      <Link href="/plan" className="mb-4 block rounded-2xl border border-line bg-white p-4 hover:bg-lagoon-50">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="font-semibold">🗓️ Plan de {monthLabel(thisMonth)}</span>
+          <span className="text-sm text-muted">
+            {progress.done}/{progress.total} fait{progress.done > 1 ? "s" : ""}
+            {!progress.planValidated && " · plan à valider"}
+          </span>
+        </div>
+        <div className="mt-2">
+          <ProgressBar value={progress.done} max={progress.total} label={`Check-list : ${progress.done} sur ${progress.total}`} />
+        </div>
+      </Link>
 
       {/* Where are we */}
       <Card className="mb-4">

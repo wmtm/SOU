@@ -5,6 +5,8 @@
  */
 import { and, eq, inArray } from "drizzle-orm";
 import { earliestAt } from "@/lib/charter";
+import { monthKey, planRow, shiftMonth } from "@/lib/money/plan";
+import { MONTHLY_CHECKLIST } from "@/content/monthly-checklist";
 import { nanoid } from "nanoid";
 import type { Tx } from "@/db";
 import * as s from "@/db/schema";
@@ -25,6 +27,8 @@ export async function clearDemo(tx: Tx, householdId: string) {
   const reqs = await tx.select({ id: s.request.id }).from(s.request).where(and(eq(s.request.householdId, householdId), eq(s.request.demo, true)));
   if (reqs.length) await tx.delete(s.request).where(inArray(s.request.id, reqs.map((r) => r.id)));
   await tx.delete(s.newsItem).where(and(eq(s.newsItem.householdId, householdId), eq(s.newsItem.demo, true)));
+  await tx.delete(s.monthPlan).where(and(eq(s.monthPlan.householdId, householdId), eq(s.monthPlan.demo, true)));
+  await tx.delete(s.monthCheck).where(and(eq(s.monthCheck.householdId, householdId), eq(s.monthCheck.demo, true)));
   await tx.delete(s.decision).where(and(eq(s.decision.householdId, householdId), eq(s.decision.demo, true)));
   await tx.delete(s.charter).where(and(eq(s.charter.householdId, householdId), eq(s.charter.demo, true)));
   await tx.delete(s.provider).where(and(eq(s.provider.householdId, householdId), eq(s.provider.demo, true)));
@@ -201,6 +205,23 @@ export async function seedDemo(tx: Tx, householdId: string, actor: { id: string;
       payload: { instrumentId: ins.sucre, instrumentName: "Sucre & Soleil Ltée (démo)", share: "tout", quantity: null },
       charterVersion: 1, requestedBy: actor.id, requestedByName: actor.name, requestedAt: asked, earliestAt: earliestAt(asked, 24), demo,
     });
+  }
+
+  // Last month's plan, validated, and its checklist done; this month just started.
+  const last = shiftMonth(monthKey(), -1);
+  const [hasPlan] = await tx.select({ id: s.monthPlan.id }).from(s.monthPlan).where(and(eq(s.monthPlan.householdId, householdId), eq(s.monthPlan.month, last)));
+  if (!hasPlan) {
+    const lines = [planRow("gov", 600, 3000, 5000), planRow("funds", 800, 0, 1), planRow("local", 300, 2400, 2500), planRow("global", 300, 3600, 38800)].map((r) => ({
+      key: r.key,
+      share: r.share.toFixed(0),
+      potBefore: r.potBefore.toFixed(0),
+      minimum: r.minimum?.toFixed(0) ?? null,
+      action: r.action,
+      amount: r.amount.toFixed(0),
+    }));
+    await tx.insert(s.monthPlan).values({ id: id(), householdId, month: last, amount: "2000", lines, note: "Exemple de démo", validatedBy: actor.id, validatedByName: actor.name, demo });
+    await tx.insert(s.monthCheck).values(MONTHLY_CHECKLIST.map((it) => ({ id: id(), householdId, month: last, item: it.key, doneBy: actor.id, doneByName: actor.name, demo })));
+    await tx.insert(s.monthCheck).values({ id: id(), householdId, month: monthKey(), item: "virement", doneBy: actor.id, doneByName: actor.name, demo }).onConflictDoNothing();
   }
 
   await tx.insert(s.milestone).values([

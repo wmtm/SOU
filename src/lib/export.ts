@@ -114,7 +114,21 @@ export async function buildSheets(householdId: string, filter?: { journal?: Reco
       d.decidedAt ? d.decidedAt.toISOString().slice(0, 16).replace("T", " ") : null, d.decisionNote, d.earliestAt.toISOString().slice(0, 16).replace("T", " "), d.charterVersion,
     ]),
   };
-  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, contacts, news, charterSheet, decisions, journal];
+  const plans = await db.select().from(schema.monthPlan).where(eq(schema.monthPlan.householdId, householdId)).orderBy(asc(schema.monthPlan.month));
+  const planSheet: Sheet = {
+    name: "Plans du mois",
+    columns: ["Mois", "Versement", "Route", "Part du mois", "Déjà de côté", "Minimum", "Action", "Montant", "Validé par", "Le", "Note"],
+    rows: plans.flatMap((pl) =>
+      pl.lines.map((l) => [pl.month, pl.amount, l.key, l.share, l.potBefore, l.minimum, l.action, l.amount, pl.validatedByName, pl.validatedAt.toISOString().slice(0, 10), pl.note]),
+    ),
+  };
+  const checks = await db.select().from(schema.monthCheck).where(eq(schema.monthCheck.householdId, householdId)).orderBy(asc(schema.monthCheck.month), asc(schema.monthCheck.doneAt));
+  const checkSheet: Sheet = {
+    name: "Check-lists",
+    columns: ["Mois", "Tâche", "Cochée par", "Le"],
+    rows: checks.map((c) => [c.month, c.item, c.doneByName, c.doneAt.toISOString().slice(0, 10)]),
+  };
+  return [txns, holdings, income, instruments, accounts, fx, requests, requestSteps, contacts, news, charterSheet, decisions, planSheet, checkSheet, journal];
 }
 
 export function toCsv(sheet: Sheet): string {

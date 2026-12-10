@@ -10,7 +10,7 @@ const MOBILE = [
   { href: "/", label: "Accueil", icon: "🏠" },
   { href: "/demarches", label: "Démarches", icon: "📋" },
   { href: "/portefeuille", label: "Portefeuille", icon: "💼" },
-  { href: "/apprendre", label: "Apprendre", icon: "🎓" },
+  { href: "/plan", label: "Plan", icon: "🗓️" },
   { href: "/menu", label: "Plus", icon: "☰" },
 ];
 

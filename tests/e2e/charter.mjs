@@ -56,7 +56,7 @@ await b.click('button:has-text("Je refuse")');
 ok(await seen(b, "Dites en un mot pourquoi"), "refusal requires a note");
 await b.fill("textarea[name=note]", "Relisons la charte : 7 % de baisse, c'est sous nos 25 %. On en reparle dimanche.");
 await b.click('button:has-text("Je refuse")');
-await b.waitForLoadState("networkidle");
+await seen(b, "Refusé.");
 await b.reload();
 ok(await seen(b, "Refusée"), "decision refused");
 
@@ -85,7 +85,7 @@ await a.selectOption("select[name=type]", "vente");
 ok(await seen(a, "demande vos deux accords"), "transaction form shows the charter gate");
 await b.goto(saleUrl);
 await b.click('button:has-text("J\'approuve")');
-await b.waitForLoadState("networkidle");
+await seen(b, "Approuvé.");
 await b.reload();
 ok(await seen(b, "Approuvée, pause en cours"), "approved but pause running");
 await shot(b, "c05-approuvee-pause");
@@ -134,7 +134,7 @@ await a.waitForURL(/\/charte\/decisions\/(?!nouvelle)[\w-]+$/, { timeout: 15000 
 const mixUrl = a.url();
 await b.goto(mixUrl);
 await b.click('button:has-text("J\'approuve")');
-await b.waitForLoadState("networkidle");
+await seen(b, "Approuvé.");
 await db.query("update decision set earliest_at = now() - interval '1 minute' where id = $1", [mixUrl.split("/").pop()]);
 await b.goto(mixUrl);
 await b.click('button:has-text("Appliquer la nouvelle répartition")');

@@ -24,7 +24,8 @@ export type ActivityType =
   | "email"
   | "actualite"
   | "charte"
-  | "decision";
+  | "decision"
+  | "plan";
 
 export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   connexion: "Connexion",
@@ -49,6 +50,7 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   actualite: "Actualité",
   charte: "Charte du foyer",
   decision: "Décision à deux",
+  plan: "Plan du mois",
 };
 
 export type Actor = { id: string | null; name: string };

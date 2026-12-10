@@ -14,6 +14,8 @@ export type FeePreset = {
   /** Build the schedule; usdRate = MUR per USD. */
   build: (usdRate: number) => FeeSchedule;
   editable: (keyof FeeSchedule)[];
+  /** Example values only (not a confirmed tariff): never used to compute a plan minimum. */
+  placeholder?: boolean;
 };
 
 export const FEE_PRESETS: FeePreset[] = [
@@ -45,6 +47,7 @@ export const FEE_PRESETS: FeePreset[] = [
       "Nous n'avons pas pu confirmer le barème actuel. Saisissez le % et le minimum par ordre indiqués par votre courtier (valeurs d'exemple ci-dessous, à remplacer).",
     build: () => ({ pct: 1, pctMin: 0 }),
     editable: ["pct", "pctMin", "fixed"],
+    placeholder: true,
   },
   {
     id: "gov-fixed",

@@ -1,14 +1,6 @@
 "use client";
-import { useActionState, useState, startTransition, type FormEvent } from "react";
-
-/** Submit without React's automatic form reset, so nothing typed is lost when the server refuses. */
-function keepValues(action: (fd: FormData) => void) {
-  return (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
-    startTransition(() => action(fd));
-  };
-}
+import { useActionState, useState } from "react";
+import { keepValues } from "@/components/keep-values";
 import { saveCharter, proposeDecision, decide } from "@/app/actions/charter";
 import { btn, Field, inputCls, Notice } from "@/components/ui";
 import { BEFORE_SELLING, COOLING_CHOICES, DECISION_KINDS } from "@/lib/charter";
